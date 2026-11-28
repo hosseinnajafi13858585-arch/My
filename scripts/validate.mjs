@@ -53,13 +53,13 @@ assert.match(read('index-1.html'),/mizan-premium-motion-v1/,'App motion layer mi
 assert.match(read('index-1.html'),/mizan-enhancements\.js\?v=49/,'Enhancement cache version mismatch');
 const appHtml=read('index-1.html');
 assert.ok(appHtml.includes('projectedWebsiteSales')&&appHtml.includes('projectedStoreSales'),'Separate website and in-person sales forecast fields missing');
-const forecastSection=appHtml.match(/id="salary-forecast-card"[\\s\\S]*?(?=frag.appendChild\\(ac\\))/)?.[0];
+const forecastStart=appHtml.indexOf('id="salary-forecast-card"'),forecastEnd=appHtml.indexOf('frag.appendChild(ac)',forecastStart),forecastSection=forecastStart>=0&&forecastEnd>forecastStart?appHtml.slice(forecastStart,forecastEnd):'';
 assert.ok(forecastSection&&forecastSection.includes('forecast-metric')&&forecastSection.includes('فروش پیش‌بینی‌شده وب‌سایت')&&forecastSection.includes('فروش پیش‌بینی‌شده حضوری'),'Salary forecast must use separate bordered metric cards');
 assert.doesNotMatch(forecastSection,/کسورات|projectedDeductions/,'Salary forecast must not display deductions');
 assert.ok(appHtml.includes('function buildSettlementComparisonHtml')&&appHtml.includes('mzn-settlement-report')&&appHtml.includes('فروش حضوری')&&appHtml.includes('فروش وب‌سایت'),'Monthly settlement comparison popup is missing');
 assert.ok(ext.includes('function notificationStage(dueDate,todayDate)')&&ext.includes("stage==='day_before'?'فردا':'امروز'")&&ext.includes("'reminder:'+x.id+':'+x.due_date+':'+stage"),'Cloud reminders must notify one day before and on the due date');
 assert.ok(appHtml.includes('function localReminderStage(dueDate,todayDate)')&&appHtml.includes("stage==='day_before'?'فردا':'امروز'")&&appHtml.includes(":'+stage"),'Local reminders must notify one day before and on the due date');
-const notificationDateHelpers=ext.match(/function addGregorianDays\\(date,days\\)[\\s\\S]*?(?=function renderReminders)/)?.[0];
+const notificationHelperStart=ext.indexOf('function addGregorianDays'),notificationHelperEnd=ext.indexOf('function renderReminders',notificationHelperStart),notificationDateHelpers=notificationHelperStart>=0&&notificationHelperEnd>notificationHelperStart?ext.slice(notificationHelperStart,notificationHelperEnd):'';
 assert.ok(notificationDateHelpers,'Cloud notification date helper extraction failed');
 const notificationDateTest=new Function(notificationDateHelpers+"return [notificationStage('2026-11-26','2026-11-25'),notificationStage('2026-11-25','2026-11-25'),notificationStage('2026-11-27','2026-11-25'),addGregorianDays('2026-03-01',-1)];")();
 assert.deepEqual(notificationDateTest,['day_before','due',null,'2026-02-28']);
