@@ -66,7 +66,7 @@ assert.ok(ext.includes('function notificationStage(dueDate,todayDate)')&&ext.inc
 assert.ok(appHtml.includes('function localReminderStage(dueDate,todayDate)')&&appHtml.includes("stage==='day_before'?'فردا':'امروز'")&&appHtml.includes(":'+stage"),'Local reminders must notify one day before and on the due date');
 const notificationHelperStart=ext.indexOf('function addGregorianDays'),notificationHelperEnd=ext.indexOf('function renderReminders',notificationHelperStart),notificationDateHelpers=notificationHelperStart>=0&&notificationHelperEnd>notificationHelperStart?ext.slice(notificationHelperStart,notificationHelperEnd):'';
 assert.ok(notificationDateHelpers,'Cloud notification date helper extraction failed');
-const notificationDateTest=new Function('var window={};'+notificationDateHelpers+"return [notificationStage('2026-11-26','2026-11-25'),notificationStage('2026-11-25','2026-11-25'),notificationStage('2026-11-27','2026-11-25'),addGregorianDays('2026-03-01',-1)];")();
+const notificationDateTest=new Function('var window={};'+notificationDateHelpers+"return [notificationStage('2026-11-26','2026-11-25'),notificationStage('2026-11-25','2026-11-25'),notificationStage('2026-11-24','2026-11-25'),notificationStage('2026-11-17','2026-11-25'),addGregorianDays('2026-03-01',-1)];")();
 assert.deepEqual(notificationDateTest,['day_before','due','overdue',null,'2026-02-28']);
 
 assert.ok(appHtml.includes("makeDpf('rf-d'")&&appHtml.includes('jalaliDateTimeInputToISO')&&appHtml.includes('jalaliTodayString')&&!appHtml.includes('type="datetime-local" id="rf-dt"'),'Legacy reminders must use a Jalali date picker');
