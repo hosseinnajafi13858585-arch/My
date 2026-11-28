@@ -2092,14 +2092,15 @@ var UI=(function(){
       {key:'totalHours',label:'ساعت کاری',money:false},
       {key:'netSalary',label:'حقوق خالص',money:true},
       {key:'commission',label:'پورسانت',money:true},
+      {key:'commissionPct',label:'درصد پورسانت',percent:true},
       {key:'totalExpenses',label:'هزینه‌ها',money:true,lowerBetter:true}
     ],up=0,down=0,same=0;
-    function value(v,f){return f.money?Fmt.money(v)+' تومان':Fmt.hours(v)+' ساعت';}
+    function value(v,f){return f.percent?Fmt.pct(v):f.money?Fmt.money(v)+' تومان':Fmt.hours(v)+' ساعت';}
     var cards=fields.map(function(f){
       var now=Number(current[f.key])||0,was=Number(previous&&previous[f.key])||0,delta=now-was,trend='unknown',diff='اطلاعات ماه قبل ثبت نشده';
       if(hasPrevious){
         if(delta===0){trend='same';same++;diff='بدون تغییر';}
-        else{var better=f.lowerBetter?delta<0:delta>0;trend=better?'up':'down';if(better)up++;else down++;var abs=Math.abs(delta),pct=was>0?Math.abs(delta/was*100):null;diff=(delta>0?'+':'−')+(f.money?Fmt.money(abs)+' تومان':Fmt.hours(abs)+' ساعت')+(pct===null?' · شروع از صفر':' · '+Fmt.pct(pct));}
+        else{var better=f.lowerBetter?delta<0:delta>0;trend=better?'up':'down';if(better)up++;else down++;var abs=Math.abs(delta),pct=was>0?Math.abs(delta/was*100):null;diff=(delta>0?'+':'−')+(f.percent?Fmt.pct(abs):f.money?Fmt.money(abs)+' تومان':Fmt.hours(abs)+' ساعت')+(pct===null?' · شروع از صفر':' · '+Fmt.pct(pct));}
       }
       return '<div class="mzn-settle-metric"><span>'+f.label+'</span><b>'+value(now,f)+'</b><small>ماه قبل: '+(hasPrevious?value(was,f):'اطلاعات ثبت نشده')+'</small><em class="mzn-settle-'+trend+'">'+diff+'</em></div>';
     }).join('');
