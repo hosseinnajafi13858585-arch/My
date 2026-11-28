@@ -159,6 +159,29 @@ try{
   if(!dashboardForecast.includes('پیش‌بینی حقوق این ماه')||!dashboardForecast.includes('حقوق خالص پیش‌بینی‌شده')||!dashboardForecast.includes('ساعت کار پیش‌بینی‌شده')||!dashboardForecast.includes('سهم از ناخالص')||!dashboardForecast.includes('فروش پیش‌بینی‌شده وب‌سایت')||!dashboardForecast.includes('فروش پیش‌بینی‌شده حضوری'))throw new Error('Actual home dashboard salary forecast is missing required details: '+dashboardForecast);
   const dashboardLastCard=await appFrame.locator('#app .mzn-dashboard').evaluate(node=>node.lastElementChild&&node.lastElementChild.id);
   if(dashboardLastCard!=='mzn-salary-forecast')throw new Error('Salary forecast must be the final item on the home dashboard; last item is '+dashboardLastCard);
+  const attendancePromptCount=await appFrame.locator('#mzn-att-hours').count();
+  if(attendancePromptCount){
+    const attendanceOriginal=await appFrame.locator('#app').evaluate(()=>{
+      const t=Jalali.today(),date=Jalali.fmt(t[0],t[1],t[2]),key=Store.mkey(t[0],t[1]-1);
+      window.__mznAttendanceSmoke={date,key,previous:localStorage.getItem(key)};
+      return window.__mznAttendanceSmoke;
+    });
+    await appFrame.locator('#mzn-att-hours').click();
+    await appFrame.locator('#hf-sv').waitFor({state:'visible',timeout:10000});
+    const attendanceDateLabel=await appFrame.locator('#hf-d').innerText();
+    if(!attendanceDateLabel.includes(attendanceOriginal.date))throw new Error('Attendance shortcut did not open the form for today');
+    await appFrame.locator('#hf-c').click();
+    await appFrame.locator('#app').evaluate(()=>{window.__mznAttendancePromptedDate=null;window.__mznAttendancePromptOpen=false;App.navigate('dashboard');});
+    await appFrame.locator('#mzn-att-leave').waitFor({state:'visible',timeout:10000});
+    await appFrame.locator('#mzn-att-leave').click();
+    const automaticLeave=await appFrame.locator('#app').evaluate(()=>{
+      const fixture=window.__mznAttendanceSmoke,p=Jalali.parse(fixture.date),m=Store.loadMonth(p[0],p[1]-1);
+      const row=(m.leaves||[]).find(x=>x.date===fixture.date&&x.type==='full'&&x.reason==='امروز مغازه نیستم');
+      if(fixture.previous===null)localStorage.removeItem(fixture.key);else localStorage.setItem(fixture.key,fixture.previous);
+      return !!row;
+    });
+    if(!automaticLeave)throw new Error('Attendance prompt did not register a full-day leave automatically');
+  }
   const monthFixture=await appFrame.locator('#app').evaluate(()=>{
     const year=1405,mi=8,month=mi+1,key=Store.mkey(year,mi),previous=localStorage.getItem(key);window.__mznMonthFixture={key,previous};
     const early=Jalali.fmt(year,month,1),late=Jalali.fmt(year,month,2),data=Store.blank();
