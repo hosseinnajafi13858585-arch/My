@@ -236,7 +236,7 @@ try{
   if(desktopPopupBounds.width>desktopPopupBounds.viewport+1)throw new Error('Settlement popup overflows desktop viewport: '+JSON.stringify(desktopPopupBounds));
   await page.setViewportSize({width:390,height:844});
   const settlementReport=await appFrame.locator('#mzn-settlement-report').innerText();
-  if(!settlementReport.includes('فروش حضوری')||!settlementReport.includes('فروش وب‌سایت')||!settlementReport.includes('ساعت کاری')||!settlementReport.includes('حقوق خالص')||!settlementReport.includes('پورسانت')||!settlementReport.includes('هزینه‌ها')||settlementReport.includes('کسورات'))throw new Error('Settlement comparison popup is missing metrics or shows deductions: '+settlementReport);
+  if(!settlementReport.includes('فروش حضوری')||!settlementReport.includes('فروش وب‌سایت')||!settlementReport.includes('ساعت کاری')||!settlementReport.includes('حقوق خالص')||!settlementReport.includes('پورسانت')||!settlementReport.includes('هزینه‌ها')||settlementReport.includes('کسورات')||!settlementReport.includes('اهداف این ماه')||!settlementReport.includes('موارد دریافتی و مزایا')||!settlementReport.includes('این ماه داشتی، ماه قبل نداشتی'))throw new Error('Settlement popup is missing metrics, monthly goals or benefit differences, or shows deductions: '+settlementReport);
   await appFrame.locator('#mzn-settlement-close').click();
   await appFrame.locator('#app').evaluate(()=>window.App.openMonth(1405,8));
   await appFrame.locator('#md-settle').waitFor({state:'detached',timeout:10000});
@@ -268,6 +268,18 @@ try{
   if(marketText.includes('منبع رایگان'))throw new Error('Market page still exposes the forbidden source label');
   await appFrame.locator('#app').evaluate(()=>window.App.navigate('achievements'));
   await appFrame.locator('#app').evaluate(()=>new Promise(resolve=>setTimeout(resolve,80)));
+  const monthlyGoalsSmoke=await appFrame.locator('#app').evaluate(()=>{
+    const m=Achievements.monthInfo(),data=Store.blank(),d1=Jalali.fmt(m.year,m.month,1),d2=Jalali.fmt(m.year,m.month,2);
+    data.commissionPct=3;
+    data.hours=[{date:d1,hours:8,startTime:'09:00',endTime:'17:00'}];
+    data.websiteSales=[{date:d1,amount:10000000}];
+    data.storeSales=[{date:d2,amount:20000000}];
+    const stats=Payroll.compute(data,Store.loadSettings()),goals=Achievements.getProgressForMonth(m.year,m.mi,data,Store.loadSettings());
+    return{month:m,stats:{sales:stats.totalSales,commissionPct:stats.commissionPct},goals:goals.map(g=>({id:g.id,progress:g.progress,done:g.done})),snapshot:Achievements.snapshot(null,m,data,Store.loadSettings())};
+  });
+  const monthlyGoalText=await appFrame.locator('#page-content').innerText();
+  if(monthlyGoalsSmoke.goals.length!==6||!monthlyGoalsSmoke.goals.some(g=>g.id==='commission_3pct'&&g.done)||monthlyGoalsSmoke.goals.some(g=>g.id==='expense_control')||monthlyGoalsSmoke.snapshot.sales!==30000000||!monthlyGoalText.includes('رسیدن به پورسانت ۳٪')||!monthlyGoalText.includes('ثبت منظم ورود و خروج')||monthlyGoalText.includes('مدیریت هزینه'))throw new Error('Live monthly goals are not calculated/rendered from current month sales and attendance data: '+JSON.stringify(monthlyGoalsSmoke));
+
   await appFrame.locator('#add-goal').click();
   await appFrame.locator('#app').evaluate(()=>new Promise(resolve=>setTimeout(resolve,80)));
   const navState=await appFrame.locator('#app').evaluate(()=>{
