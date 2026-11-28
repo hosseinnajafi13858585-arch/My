@@ -1483,9 +1483,10 @@ var Achievements=(function(){
     var year=Number(m.year),mi=m.mi!=null?Number(m.mi):Number(m.month)-1,data=monthData||Store.loadMonth(year,mi,u),cfg=settings||Store.loadSettings(u),stats=Payroll.compute(data,cfg);
     var today=Jalali.today(),isCurrent=today[0]===year&&today[1]===mi+1,isPast=(year*12+mi+1)<(today[0]*12+today[1]),cutoff=isCurrent?today[2]:isPast?Jalali.daysInMonth(year,mi+1):0;
     var excluded={},worked={},salesDates={};
-    (data.leaves||[]).forEach(function(l){if(l.type==='full'||l.type==='store_closed')excluded[String(l.date)]=true;});
-    (data.hours||[]).forEach(function(h){if(Number(h.hours)>0&&h.startTime&&h.endTime)worked[String(h.date)]=true;});
-    (data.websiteSales||[]).concat(data.storeSales||[]).forEach(function(x){if(Number(x.amount)>0)salesDates[String(x.date)]=true;});
+    function validMonthDate(value){var p=Jalali.parse(value);return !!(p&&p[0]===year&&p[1]===mi+1&&p[2]<=cutoff);}
+    (data.leaves||[]).forEach(function(l){if(validMonthDate(l.date)&&(l.type==='full'||l.type==='store_closed'))excluded[String(l.date)]=true;});
+    (data.hours||[]).forEach(function(h){if(validMonthDate(h.date)&&Number(h.hours)>0&&h.startTime&&h.endTime)worked[String(h.date)]=true;});
+    (data.websiteSales||[]).concat(data.storeSales||[]).forEach(function(x){if(validMonthDate(x.date)&&Number(x.amount)>0)salesDates[String(x.date)]=true;});
     var expectedDays=0;
     for(var d=1;d<=cutoff;d++){var date=Jalali.fmt(year,mi+1,d);if(Jalali.weekday(year,mi+1,d)!==6&&!excluded[date])expectedDays++;}
     var salesDays=Object.keys(salesDates).length,attendanceRate=expectedDays?Math.min(100,Object.keys(worked).length/expectedDays*100):0;
