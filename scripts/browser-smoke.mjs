@@ -229,6 +229,12 @@ try{
   await appFrame.locator('#app').evaluate(()=>new Promise(resolve=>setTimeout(resolve,100)));
   const settlementAction=await appFrame.locator('#app').evaluate(()=>({confirmCalled:window.__mznConfirmCalled===true,locked:Store.isMonthSettled(1405,8),modal:!!document.querySelector('#mzn-settlement-report')}));
   if(!settlementAction.confirmCalled||!settlementAction.locked||!settlementAction.modal)throw new Error('Month settlement did not lock and open the comparison popup: '+JSON.stringify(settlementAction));
+  const mobilePopupBounds=await appFrame.locator('.modal').evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,viewport:window.innerWidth,viewportHeight:window.innerHeight}));
+  if(mobilePopupBounds.width>mobilePopupBounds.viewport+1||mobilePopupBounds.height>mobilePopupBounds.viewportHeight+1)throw new Error('Settlement popup overflows mobile viewport: '+JSON.stringify(mobilePopupBounds));
+  await page.setViewportSize({width:1365,height:900});
+  const desktopPopupBounds=await appFrame.locator('.modal').evaluate(el=>({width:el.getBoundingClientRect().width,viewport:window.innerWidth}));
+  if(desktopPopupBounds.width>desktopPopupBounds.viewport+1)throw new Error('Settlement popup overflows desktop viewport: '+JSON.stringify(desktopPopupBounds));
+  await page.setViewportSize({width:390,height:844});
   const settlementReport=await appFrame.locator('#mzn-settlement-report').innerText();
   if(!settlementReport.includes('فروش حضوری')||!settlementReport.includes('فروش وب‌سایت')||!settlementReport.includes('ساعت کاری')||!settlementReport.includes('حقوق خالص')||!settlementReport.includes('پورسانت')||!settlementReport.includes('هزینه‌ها')||settlementReport.includes('کسورات'))throw new Error('Settlement comparison popup is missing metrics or shows deductions: '+settlementReport);
   await appFrame.locator('#mzn-settlement-close').click();
