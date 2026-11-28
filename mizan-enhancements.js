@@ -461,6 +461,10 @@
     return root;
   }
 
+  function addGregorianDays(date,days){var p=String(date||'').split('-').map(Number);if(p.length!==3||p.some(function(x){return!Number.isFinite(x);}))return'';var d=new Date(Date.UTC(p[0],p[1]-1,p[2]));d.setUTCDate(d.getUTCDate()+days);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');}
+  function notificationStage(dueDate,todayDate){if(!dueDate||!todayDate)return null;if(dueDate===todayDate)return'due';if(addGregorianDays(dueDate,-1)===todayDate)return'day_before';return null;}
+  function tehranGregorianToday(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
+  window.MizanNotificationDates={addDays:addGregorianDays,stage:notificationStage};
   function renderReminders() {
     if (reminderTimer) { clearInterval(reminderTimer); reminderTimer = null; }
     var root = el('mzn-page mzn-reminders',
@@ -544,10 +548,14 @@
       if (!root.isConnected) { if (reminderTimer) clearInterval(reminderTimer); reminderTimer = null; return; }
       try {
         var s = await session(); if (!s.user) return;
-        var now = Date.now(), from = new Date(now - 30*86400000).toISOString(), to = new Date(now + 60000).toISOString();
-        var due = await s.client.from('mizan_reminders').select('id,title,due_at').eq('completed', false).gte('due_at', from).lte('due_at', to);
+        var todayDate=tehranGregorianToday(),tomorrowDate=addGregorianDays(todayDate,1);
+        var due = await s.client.from('mizan_reminders').select('id,title,due_at,due_date').eq('completed', false).gte('due_date', todayDate).lte('due_date', tomorrowDate);
         if (due.error) throw due.error;
-        await Promise.all((due.data || []).map(function (x) { return sendMizanNotification('یادآوری میزان', x.title, 'reminder:'+x.id, 'reminder', {reminder_id:x.id,due_at:x.due_at}); }));
+        await Promise.all((due.data || []).map(function (x) {
+          var stage=notificationStage(x.due_date,todayDate);if(!stage)return null;
+          var when=stage==='day_before'?'فردا':'امروز';
+          return sendMizanNotification('یادآوری '+when+' · میزان', x.title, 'reminder:'+x.id+':'+x.due_date+':'+stage, 'reminder', {reminder_id:x.id,due_at:x.due_at,due_date:x.due_date,stage:stage});
+        }));
       } catch (e) { console.warn('Reminder notification check failed', e); }
     }
     checkDueNotifications();
@@ -826,11 +834,11 @@
     }catch(e){console.warn('Monthly close notification failed',e);}
   }
   async function checkGlobalFinanceDue(){
-    try{var s=await session();if(!s.user)return;var j=tehranJalaliNow(),jdate=Jalali.faDigits(Jalali.fmt(j.year,j.month,j.day)),todayISO=jToISO(jdate),fromISO=jToISO(jAddDays(jdate,-7));
-      var q=await Promise.all([s.client.from('installments').select('id,plan_id,installment_number,amount,paid_amount,due_date').gte('due_date',fromISO).lte('due_date',todayISO),s.client.from('installment_plans').select('id,title'),s.client.from('personal_debt').select('id,creditor_name,amount,paid_amount,due_date').gte('due_date',fromISO).lte('due_date',todayISO)]);
-      q.forEach(function(x){if(x.error)throw x.error;});var now=Date.now(),tasks=[];
-      (q[0].data||[]).forEach(function(x){if(!x.due_date||num(x.paid_amount)>=num(x.amount))return;var due=new Date(String(x.due_date)+'T09:00:00+03:30').getTime(),age=now-due;if(age<0||age>=7*86400000)return;var p=(q[1].data||[]).find(function(v){return v.id===x.plan_id;});tasks.push(sendMizanNotification('سررسید قسط '+x.installment_number+' · '+(p&&p.title||'برنامه اقساط'),'مانده قسط: '+money(Math.max(0,num(x.amount)-num(x.paid_amount))),'installment:'+x.id+':'+x.due_date,'installment',{installment_id:x.id,due_date:x.due_date,amount:x.amount,paid_amount:x.paid_amount}));});
-      (q[2].data||[]).forEach(function(x){if(!x.due_date||num(x.paid_amount)>=num(x.amount))return;var due=new Date(String(x.due_date)+'T09:00:00+03:30').getTime(),age=now-due;if(age<0||age>=7*86400000)return;tasks.push(sendMizanNotification('سررسید بدهی · '+(x.creditor_name||'بدهی ثبت‌شده'),'مانده بدهی: '+money(Math.max(0,num(x.amount)-num(x.paid_amount))),'debt:'+x.id+':'+x.due_date,'debt',{debt_id:x.id,due_date:x.due_date,amount:x.amount,paid_amount:x.paid_amount}));});
+    try{var s=await session();if(!s.user)return;var j=tehranJalaliNow(),jdate=Jalali.faDigits(Jalali.fmt(j.year,j.month,j.day)),todayISO=jToISO(jdate),tomorrowISO=jToISO(jAddDays(jdate,1));
+      var q=await Promise.all([s.client.from('installments').select('id,plan_id,installment_number,amount,paid_amount,due_date').gte('due_date',todayISO).lte('due_date',tomorrowISO),s.client.from('installment_plans').select('id,title'),s.client.from('personal_debt').select('id,creditor_name,amount,paid_amount,due_date').gte('due_date',todayISO).lte('due_date',tomorrowISO)]);
+      q.forEach(function(x){if(x.error)throw x.error;});var tasks=[];
+      (q[0].data||[]).forEach(function(x){if(!x.due_date||num(x.paid_amount)>=num(x.amount))return;var stage=notificationStage(x.due_date,todayISO);if(!stage)return;var p=(q[1].data||[]).find(function(v){return v.id===x.plan_id;});var when=stage==='day_before'?'فردا':'امروز';tasks.push(sendMizanNotification('قسط '+when+' · '+x.installment_number+' · '+(p&&p.title||'برنامه اقساط'),'مانده قسط: '+money(Math.max(0,num(x.amount)-num(x.paid_amount))),'installment:'+x.id+':'+x.due_date+':'+stage,'installment',{installment_id:x.id,due_date:x.due_date,amount:x.amount,paid_amount:x.paid_amount,stage:stage}));});
+      (q[2].data||[]).forEach(function(x){if(!x.due_date||num(x.paid_amount)>=num(x.amount))return;var stage=notificationStage(x.due_date,todayISO);if(!stage)return;var when=stage==='day_before'?'فردا':'امروز';tasks.push(sendMizanNotification('بدهی '+when+' · '+(x.creditor_name||'بدهی ثبت‌شده'),'مانده بدهی: '+money(Math.max(0,num(x.amount)-num(x.paid_amount))),'debt:'+x.id+':'+x.due_date+':'+stage,'debt',{debt_id:x.id,due_date:x.due_date,amount:x.amount,paid_amount:x.paid_amount,stage:stage}));});
       await Promise.all(tasks);
     }catch(e){console.warn('Global finance due check failed',e);}
   }
