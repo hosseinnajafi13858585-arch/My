@@ -156,7 +156,7 @@ try{
   await appFrame.locator('#app').evaluate(()=>window.App.navigate('dashboard'));
   await appFrame.locator('#mzn-salary-forecast').waitFor({state:'visible',timeout:10000});
   const dashboardForecast=await appFrame.locator('#mzn-salary-forecast').innerText();
-  if(!dashboardForecast.includes('پیش‌بینی حقوق این ماه')||!dashboardForecast.includes('حقوق خالص پیش‌بینی‌شده')||!dashboardForecast.includes('ساعت کار پیش‌بینی‌شده')||!dashboardForecast.includes('سهم از ناخالص'))throw new Error('Actual home dashboard salary forecast is missing required details: '+dashboardForecast);
+  if(!dashboardForecast.includes('پیش‌بینی حقوق این ماه')||!dashboardForecast.includes('حقوق خالص پیش‌بینی‌شده')||!dashboardForecast.includes('ساعت کار پیش‌بینی‌شده')||!dashboardForecast.includes('سهم از ناخالص')||!dashboardForecast.includes('فروش پیش‌بینی‌شده وب‌سایت')||!dashboardForecast.includes('فروش پیش‌بینی‌شده حضوری'))throw new Error('Actual home dashboard salary forecast is missing required details: '+dashboardForecast);
   const dashboardLastCard=await appFrame.locator('#app .mzn-dashboard').evaluate(node=>node.lastElementChild&&node.lastElementChild.id);
   if(dashboardLastCard!=='mzn-salary-forecast')throw new Error('Salary forecast must be the final item on the home dashboard; last item is '+dashboardLastCard);
   const monthFixture=await appFrame.locator('#app').evaluate(()=>{
