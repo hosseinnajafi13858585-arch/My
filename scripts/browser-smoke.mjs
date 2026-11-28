@@ -152,7 +152,9 @@ try{
   });
   if(!salaryForecast.valid||salaryForecast.commissionRate!==5||salaryForecast.low>salaryForecast.base||salaryForecast.base>salaryForecast.high||!salaryForecast.finite||salaryForecast.remaining<0||salaryForecast.elapsed<1)throw new Error('Salary forecast calculation failed: '+JSON.stringify(salaryForecast));
   const forecastUi=await appFrame.locator('#salary-forecast-card').innerText();
-  if(!forecastUi.includes('پورسانت')||!forecastUi.includes('هزینه قابل‌تسویه')||!forecastUi.includes('ساعت کار پیش‌بینی‌شده'))throw new Error('Monthly salary forecast breakdown is incomplete: '+forecastUi);
+  if(!forecastUi.includes('پورسانت')||!forecastUi.includes('هزینه قابل‌تسویه')||!forecastUi.includes('ساعت کار پیش‌بینی‌شده')||!forecastUi.includes('فروش پیش‌بینی‌شده وب‌سایت')||!forecastUi.includes('فروش پیش‌بینی‌شده حضوری')||forecastUi.includes('کسورات'))throw new Error('Monthly salary forecast breakdown is incomplete or includes deductions: '+forecastUi);
+  const forecastBoxes=await appFrame.locator('#salary-forecast-card .forecast-metric').count();
+  if(forecastBoxes<10)throw new Error('Salary forecast metrics are not displayed in separate bordered boxes: '+forecastBoxes);
   await appFrame.locator('#app').evaluate(()=>window.App.navigate('dashboard'));
   await appFrame.locator('#mzn-salary-forecast').waitFor({state:'visible',timeout:10000});
   const dashboardForecast=await appFrame.locator('#mzn-salary-forecast').innerText();
@@ -186,16 +188,22 @@ try{
     if(!automaticLeave)throw new Error('Attendance prompt did not register a full-day leave automatically');
   }
   const monthFixture=await appFrame.locator('#app').evaluate(()=>{
-    const year=1405,mi=8,month=mi+1,key=Store.mkey(year,mi),previous=localStorage.getItem(key);window.__mznMonthFixture={key,previous};
+    const year=1405,mi=8,month=mi+1,key=Store.mkey(year,mi),previous=localStorage.getItem(key),prevY=year,prevMi=mi-1,prevKey=Store.mkey(prevY,prevMi),prevOriginal=localStorage.getItem(prevKey);window.__mznMonthFixture={key,previous,prevKey,prevOriginal};
     const early=Jalali.fmt(year,month,1),late=Jalali.fmt(year,month,2),data=Store.blank();
     function pair(extra){return [{date:late,amount:200,notes:'late',hours:8,startTime:'10:00',endTime:'18:00',type:'full',reason:'late',...extra},{date:early,amount:100,notes:'early',hours:7,startTime:'09:00',endTime:'16:00',type:'full',reason:'early',...extra}];}
     data.hours=pair();data.websiteSales=pair();data.storeSales=pair();data.leaves=pair();data.expenses=pair();data.deductions=pair();data.benefits=pair();
+    const previousData=Store.blank(),previousDate=Jalali.fmt(prevY,prevMi+1,1);
+    previousData.hours=[{date:previousDate,hours:9,startTime:'09:00',endTime:'18:00'}];
+    previousData.websiteSales=[{date:previousDate,amount:100,notes:'previous website'}];
+    previousData.storeSales=[{date:previousDate,amount:100,notes:'previous store'}];
+    previousData.expenses=[{date:previousDate,amount:50,notes:'previous expense'}];
+    const previousSaved=Store.saveMonth(prevY,prevMi,previousData);
     const saved=Store.saveMonth(year,mi,data);
     window.__mznSettleListenerReady=false;window.__mznNativeAddEventListener=EventTarget.prototype.addEventListener;EventTarget.prototype.addEventListener=function(type,listener,options){if(this&&this.id==='md-settle'&&type==='click')window.__mznSettleListenerReady=true;return window.__mznNativeAddEventListener.call(this,type,listener,options);};
     App.openMonth(year,mi);
-    return{year,mi,key,previous,early,late,earlyLabel:Fmt.fullDate(early),lateLabel:Fmt.fullDate(late),saved};
+    return{year,mi,key,previous,prevKey,prevOriginal,previousSaved,early,late,earlyLabel:Fmt.fullDate(early),lateLabel:Fmt.fullDate(late),saved};
   });
-  if(!monthFixture.saved)throw new Error('Could not seed isolated monthly date-order fixture');
+  if(!monthFixture.saved||!monthFixture.previousSaved)throw new Error('Could not seed isolated monthly date-order and comparison fixtures');
   await appFrame.locator('#md-settle').waitFor({state:'visible',timeout:10000});
   await appFrame.locator('#app').evaluate(()=>new Promise(resolve=>{var started=Date.now();function poll(){if(window.__mznSettleListenerReady||Date.now()-started>5000){EventTarget.prototype.addEventListener=window.__mznNativeAddEventListener;delete window.__mznNativeAddEventListener;resolve();}else setTimeout(poll,10);}poll();}));
   const settleListenerReady=await appFrame.locator('#app').evaluate(()=>window.__mznSettleListenerReady===true);
@@ -219,8 +227,11 @@ try{
   await appFrame.locator('#app').evaluate(()=>new Promise(resolve=>setTimeout(resolve,100)));
   await appFrame.locator('#md-settle').click();
   await appFrame.locator('#app').evaluate(()=>new Promise(resolve=>setTimeout(resolve,100)));
-  const settlementAction=await appFrame.locator('#app').evaluate(()=>({confirmCalled:window.__mznConfirmCalled===true,locked:Store.isMonthSettled(1405,8),message:document.body.innerText.slice(-350)}));
-  if(!settlementAction.confirmCalled||!settlementAction.locked)throw new Error('Month settlement click did not persist the lock: '+JSON.stringify(settlementAction));
+  const settlementAction=await appFrame.locator('#app').evaluate(()=>({confirmCalled:window.__mznConfirmCalled===true,locked:Store.isMonthSettled(1405,8),modal:!!document.querySelector('#mzn-settlement-report')}));
+  if(!settlementAction.confirmCalled||!settlementAction.locked||!settlementAction.modal)throw new Error('Month settlement did not lock and open the comparison popup: '+JSON.stringify(settlementAction));
+  const settlementReport=await appFrame.locator('#mzn-settlement-report').innerText();
+  if(!settlementReport.includes('فروش حضوری')||!settlementReport.includes('فروش وب‌سایت')||!settlementReport.includes('ساعت کاری')||!settlementReport.includes('حقوق خالص')||!settlementReport.includes('پورسانت')||!settlementReport.includes('هزینه‌ها')||settlementReport.includes('کسورات'))throw new Error('Settlement comparison popup is missing metrics or shows deductions: '+settlementReport);
+  await appFrame.locator('#mzn-settlement-close').click();
   await appFrame.locator('#app').evaluate(()=>window.App.openMonth(1405,8));
   await appFrame.locator('#md-settle').waitFor({state:'detached',timeout:10000});
   await appFrame.locator('#app').evaluate(()=>new Promise(resolve=>setTimeout(resolve,100)));
@@ -229,7 +240,7 @@ try{
     const toolbars=[...document.querySelectorAll('#page-content .collapsible .toolbar')].map(el=>({text:el.innerText,buttons:[...el.querySelectorAll('button')].map(b=>({id:b.id,text:b.innerText,rects:b.getClientRects().length}))})),addButtons=[...document.querySelectorAll('#page-content .collapsible button[id^="add-"]')].map(b=>({id:b.id,text:b.innerText,rects:b.getClientRects().length,display:getComputedStyle(b).display,visibility:getComputedStyle(b).visibility}));return{locked,saveBlocked:Store.saveMonth(year,mi,changed)===false,deleteBlocked:Store.deleteMonth(year,mi)===false,snapshotNet:stats.netSalary,toolbarHidden:!addButtons.some(b=>b.rects>0)&&!toolbars.some(t=>t.buttons.some(b=>b.rects>0)),editHidden:!document.querySelector('table.dt button.ed'),settleHidden:!document.getElementById('md-settle')};
   });
   if(!settlement.locked||!settlement.saveBlocked||!settlement.deleteBlocked||!settlement.toolbarHidden||!settlement.editHidden||!settlement.settleHidden)throw new Error('Month settlement lock failed: '+JSON.stringify(settlement));
-  await appFrame.locator('#app').evaluate(()=>{const f=window.__mznMonthFixture;if(f){if(f.previous===null)localStorage.removeItem(f.key);else localStorage.setItem(f.key,f.previous);delete window.__mznMonthFixture;}window.App.navigate('today');});
+  await appFrame.locator('#app').evaluate(()=>{const f=window.__mznMonthFixture;if(f){if(f.previous===null)localStorage.removeItem(f.key);else localStorage.setItem(f.key,f.previous);if(f.prevOriginal===null)localStorage.removeItem(f.prevKey);else localStorage.setItem(f.prevKey,f.prevOriginal);delete window.__mznMonthFixture;}window.App.navigate('today');});
   const marketFixture={meta:{unit:'toman',stale:false,updated_at:'2026-11-25T08:00:00.000Z'},data:[
     {symbol:'USD_IRR_FREE',name_fa:'دلار آمریکا',currency:'IRT',price:285000,change_pct:1,timestamp:'2026-11-25T08:00:00.000Z',timestamp_tehran:'2026-11-25T11:30:00+03:30',source:'tgju'},
     {symbol:'EUR_IRR_FREE',name_fa:'یورو',currency:'IRT',price:313000,change_pct:.5,timestamp:'2026-11-25T08:00:00.000Z',timestamp_tehran:'2026-11-25T11:30:00+03:30',source:'tgju'},
@@ -277,6 +288,8 @@ try{
   await appFrame.locator('#app').evaluate(()=>new Promise(resolve=>setTimeout(resolve,150)));
   const savedReminder=await appFrame.locator('#app').evaluate(()=>window.Reminders.load().find(x=>x.title==='تست ساعت تهران')?.dateTime||null);
   if(savedReminder!==expectedReminder)throw new Error('Reminder time was not saved as Jalali date and Tehran time: '+savedReminder+' expected '+expectedReminder);
+  const reminderStages=await appFrame.locator('#app').evaluate(()=>({cloud:window.MizanNotificationDates&&[window.MizanNotificationDates.stage('2026-11-26','2026-11-25'),window.MizanNotificationDates.stage('2026-11-25','2026-11-25'),window.MizanNotificationDates.stage('2026-11-27','2026-11-25')],local:window.MizanReminderNotificationDates&&[window.MizanReminderNotificationDates.stage('2026-11-26','2026-11-25'),window.MizanReminderNotificationDates.stage('2026-11-25','2026-11-25'),window.MizanReminderNotificationDates.stage('2026-11-27','2026-11-25')],leap:window.MizanNotificationDates&&window.MizanNotificationDates.addDays('2026-03-01',-1)}));
+  if(!reminderStages.cloud||reminderStages.cloud.join(',')!=='day_before,due,'||!reminderStages.local||reminderStages.local.join(',')!=='day_before,due,'||reminderStages.leap!=='2026-02-28')throw new Error('Reminder notification day-before/due-date scheduling failed: '+JSON.stringify(reminderStages));
   await appFrame.locator('#app').evaluate(()=>window.App.navigate('reminders'));
   await appFrame.locator('.reminder-item').waitFor({state:'visible',timeout:10000});
   await appFrame.locator('#app').evaluate(()=>window.App.navigate('settings'));
@@ -304,7 +317,7 @@ try{
   await page.setViewportSize({width:390,height:844});
   await appFrame.locator('#app').evaluate(()=>window.App.navigate('today'));
   if(pageErrors.length) throw new Error('Browser runtime errors: '+pageErrors.join(' | '));
-  console.log(JSON.stringify({result:'passed',viewport:'390x844',desktopViewport:'1365x900',mobileRouteOverflow:false,desktopRouteOverflow:false,manifest:true,appleTouchIcon:true,passwordToggle:true,recoveryMode:true,loginMotion:motionName,androidInstallPrompt:true,iosAddToHomeScreen:true,serviceWorkerControlled:controlled,criticalLibraryCached:cacheState.criticalLibraryCached,offlineUnauthenticatedGate:true,offlineAuthenticatedSession:true,missingSnapshotBlocked:true,authenticatedOfflineDashboard:true,modalGuardInstalled,appOverflow:false,visibleButtons,pageSections,routeCount:routes.length,monthlyDateOrder:true,monthlyEditIndexPreserved:true,monthSettlementLock:true,monthStorageFailureSafety:true,goalCreate:true,reminderTehranTime:true,storageMonitor:true,navInteraction:true,themeToggle:true,pageErrors},null,2));
+  console.log(JSON.stringify({result:'passed',viewport:'390x844',desktopViewport:'1365x900',mobileRouteOverflow:false,desktopRouteOverflow:false,manifest:true,appleTouchIcon:true,passwordToggle:true,recoveryMode:true,loginMotion:motionName,androidInstallPrompt:true,iosAddToHomeScreen:true,serviceWorkerControlled:controlled,criticalLibraryCached:cacheState.criticalLibraryCached,offlineUnauthenticatedGate:true,offlineAuthenticatedSession:true,missingSnapshotBlocked:true,authenticatedOfflineDashboard:true,modalGuardInstalled,appOverflow:false,visibleButtons,pageSections,routeCount:routes.length,monthlyDateOrder:true,monthlyEditIndexPreserved:true,monthSettlementLock:true,monthSettlementComparison:true,salaryForecastBoxes:true,monthStorageFailureSafety:true,goalCreate:true,reminderTehranTime:true,reminderDayBeforeAndDueDate:true,storageMonitor:true,navInteraction:true,themeToggle:true,pageErrors},null,2));
 } finally {
   if(browser) await browser.close();
   await new Promise(resolve=>server.close(resolve));
