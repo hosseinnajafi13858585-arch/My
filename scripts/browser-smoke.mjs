@@ -136,6 +136,23 @@ try{
     if(mobileRouteOverflow)throw new Error('Horizontal overflow on mobile route: '+route);
   }
   await appFrame.locator('#app').evaluate(()=>window.App.navigate('today'));
+  const salaryForecast=await appFrame.locator('#app').evaluate(()=>{
+    const year=1405,mi=8,month=Store.blank(),date=d=>Jalali.fmt(year,mi+1,d);
+    for(let d=1;d<=15;d++)if(Jalali.weekday(year,mi+1,d)!==6){
+      month.hours.push({date:date(d),hours:d%2?7:8});
+      month.websiteSales.push({date:date(d),amount:100000+d*1000});
+    }
+    month.storeSales.push({date:date(5),amount:250000});
+    month.expenses.push({date:date(7),amount:20000});
+    month.deductions.push({date:date(8),amount:10000});
+    month.benefits.push({date:date(9),amount:15000});
+    const cfg={fixedSalary:1000000,hourlyRate:10000,commissionTiers:[{minSales:0,maxSales:null,pct:5}]};
+    const p=Analytics.predict(month,15,year,mi,cfg);
+    return{valid:p.projectedNetSalary>0&&p.projectedHours>=Payroll.compute(month,cfg).totalHours,commissionRate:p.commissionPct,low:p.projectedNetSalaryLow,base:p.projectedNetSalary,high:p.projectedNetSalaryHigh,expenseShare:p.expenseSharePct,remaining:p.remainingWorkDays,elapsed:p.elapsedWorkDays,finite:[p.projectedNetSalary,p.projectedHours,p.projectedSales,p.commissionSharePct,p.expenseSharePct].every(Number.isFinite)};
+  });
+  if(!salaryForecast.valid||salaryForecast.commissionRate!==5||salaryForecast.low>salaryForecast.base||salaryForecast.base>salaryForecast.high||!salaryForecast.finite||salaryForecast.remaining<0||salaryForecast.elapsed<1)throw new Error('Salary forecast calculation failed: '+JSON.stringify(salaryForecast));
+  const forecastUi=await appFrame.locator('#salary-forecast-card').innerText();
+  if(!forecastUi.includes('پورسانت')||!forecastUi.includes('هزینه قابل‌تسویه')||!forecastUi.includes('ساعت کار پیش‌بینی‌شده'))throw new Error('Monthly salary forecast breakdown is incomplete: '+forecastUi);
   const monthFixture=await appFrame.locator('#app').evaluate(()=>{
     const year=1405,mi=8,month=mi+1,key=Store.mkey(year,mi),previous=localStorage.getItem(key);window.__mznMonthFixture={key,previous};
     const early=Jalali.fmt(year,month,1),late=Jalali.fmt(year,month,2),data=Store.blank();
