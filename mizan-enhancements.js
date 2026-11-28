@@ -544,22 +544,6 @@
       catch (e) { notify('مرورگر اجازه اعلان نداد: ' + (e.message || '')); }
     };
     setTimeout(load, 0);
-    async function checkDueNotifications() {
-      if (!root.isConnected) { if (reminderTimer) clearInterval(reminderTimer); reminderTimer = null; return; }
-      try {
-        var s = await session(); if (!s.user) return;
-        var todayDate=tehranGregorianToday(),tomorrowDate=addGregorianDays(todayDate,1);
-        var due = await s.client.from('mizan_reminders').select('id,title,due_at,due_date').eq('completed', false).gte('due_date', addGregorianDays(todayDate,-7)).lte('due_date', tomorrowDate);
-        if (due.error) throw due.error;
-        await Promise.all((due.data || []).map(function (x) {
-          var stage=notificationStage(x.due_date,todayDate);if(!stage)return null;
-          var when=stage==='day_before'?'فردا':stage==='overdue'?'عقب‌افتاده':'امروز';
-          return sendMizanNotification('یادآوری '+when+' · میزان', x.title, 'reminder:'+x.id+':'+x.due_date+':'+stage, 'reminder', {reminder_id:x.id,due_at:x.due_at,due_date:x.due_date,stage:stage});
-        }));
-      } catch (e) { console.warn('Reminder notification check failed', e); }
-    }
-    checkDueNotifications();
-    reminderTimer = setInterval(checkDueNotifications, 60000);
     return root;
   }
 
@@ -812,6 +796,19 @@
       }return true;
     }catch(e){console.warn('Persist notification failed',e);return false;}
   }
+  async function checkCloudReminderNotifications(){
+    try{
+      var s=await session();if(!s.user)return;
+      var todayDate=tehranGregorianToday(),tomorrowDate=addGregorianDays(todayDate,1),fromDate=addGregorianDays(todayDate,-7);
+      var due=await s.client.from('mizan_reminders').select('id,title,due_at,due_date').eq('completed',false).gte('due_date',fromDate).lte('due_date',tomorrowDate);
+      if(due.error)throw due.error;
+      await Promise.all((due.data||[]).map(function(x){
+        var stage=notificationStage(x.due_date,todayDate);if(!stage)return null;
+        var when=stage==='day_before'?'فردا':stage==='overdue'?'عقب‌افتاده':'امروز';
+        return sendMizanNotification('یادآوری '+when+' · میزان',x.title,'reminder:'+x.id+':'+x.due_date+':'+stage,'reminder',{reminder_id:x.id,due_at:x.due_at,due_date:x.due_date,stage:stage});
+      }));
+    }catch(e){console.warn('Cloud reminder notification check failed',e);}
+  }
   function monthlyReport(y,m){
     var rows=(Records.getAll()||[]).filter(function(r){return Number(r.year)===Number(y)&&Number(r.mi)===Number(m);}),t={sales:0,hours:0,commission:0,workDays:0,expenses:0,noMissing:false};
     rows.forEach(function(r){var s=r.stats||{};t.sales+=Number(s.totalSales)||0;t.hours+=Number(s.totalHours)||0;t.commission+=Number(s.commission)||0;t.workDays+=Number(s.workDays)||0;t.expenses+=Number(s.totalExpenses)||0;});
@@ -843,9 +840,9 @@
     }catch(e){console.warn('Global finance due check failed',e);}
   }
   function installMizanSchedulers(){
-    checkMonthlyClose();checkGlobalFinanceDue();if(globalFinanceTimer)clearInterval(globalFinanceTimer);
-    globalFinanceTimer=setInterval(function(){checkGlobalFinanceDue();checkMonthlyClose();},60000);
-    document.addEventListener('visibilitychange',function(){if(!document.hidden){checkGlobalFinanceDue();checkMonthlyClose();}});
+    checkMonthlyClose();checkGlobalFinanceDue();checkCloudReminderNotifications();if(globalFinanceTimer)clearInterval(globalFinanceTimer);
+    globalFinanceTimer=setInterval(function(){checkGlobalFinanceDue();checkCloudReminderNotifications();checkMonthlyClose();},60000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden){checkGlobalFinanceDue();checkCloudReminderNotifications();checkMonthlyClose();}});
     setInterval(function(){try{var r=Achievements.checkAll();if(r.newOnes&&r.newOnes.length&&window.Toast)Toast.success('هدف ماهانه تکمیل شد: '+r.newOnes.map(function(x){return x.title;}).join('، '));}catch(e){}},60000);
   }
 
