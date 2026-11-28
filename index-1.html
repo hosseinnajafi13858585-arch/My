@@ -1492,7 +1492,7 @@ var Achievements=(function(){
     var salesDays=Object.keys(salesDates).length,attendanceRate=expectedDays?Math.min(100,Object.keys(worked).length/expectedDays*100):0;
     var previousYear=mi===0?year-1:year,previousMi=mi===0?11:mi-1,previousStats=Payroll.compute(Store.loadMonth(previousYear,previousMi,u),cfg);
     var salesTarget=previousStats.totalSales>0?previousStats.totalSales*1.05:50000000;
-    var hoursTarget=previousStats.totalHours>0?previousStats.totalHours*1.03:160;
+    var hoursTarget=previousStats.totalHours>0?Math.max(160,previousStats.totalHours*1.03):160;
     return Object.assign({},stats,{rows:[{year:year,mi:mi,stats:stats,data:data}],sales:stats.totalSales,hours:stats.totalHours,commission:stats.commission,workDays:stats.workDays,expenses:stats.totalExpenses,netSalary:stats.netSalary,commissionPct:stats.commissionPct,salesDays:salesDays,attendanceRate:attendanceRate,expectedDays:expectedDays,websiteSharePct:stats.totalSales>0?stats.websiteSales/stats.totalSales*100:0,salesTarget:salesTarget,hoursTarget:hoursTarget,monthKey:monthKey(year,mi),noMissing:expectedDays>0&&attendanceRate>=100});
   }
   function key(u,m){return Store.auxKey(N+'-'+(m||monthInfo().key),u);}
@@ -2123,11 +2123,11 @@ var UI=(function(){
     function monthBenefits(data){
       var map={};(data&&data.benefits||[]).forEach(function(x){var label=String(x.notes||x.title||'مزایای بدون توضیح').trim()||'مزایای بدون توضیح';map[label]=(map[label]||0)+(Number(x.amount)||0);});return map;
     }
-    var nowBenefits=monthBenefits(currentMonth),oldBenefits=monthBenefits(previousMonth),newBenefits=[],missingBenefits=[];
-    Object.keys(nowBenefits).forEach(function(k){if(!Object.prototype.hasOwnProperty.call(oldBenefits,k))newBenefits.push(k+' · '+Fmt.money(nowBenefits[k])+' تومان');});
+    var nowBenefits=monthBenefits(currentMonth),oldBenefits=monthBenefits(previousMonth),newBenefits=[],missingBenefits=[],changedBenefits=[];
+    Object.keys(nowBenefits).forEach(function(k){if(!Object.prototype.hasOwnProperty.call(oldBenefits,k))newBenefits.push(k+' · '+Fmt.money(nowBenefits[k])+' تومان');else if(nowBenefits[k]!==oldBenefits[k])changedBenefits.push(k+' · ماه قبل '+Fmt.money(oldBenefits[k])+' تومان ← این ماه '+Fmt.money(nowBenefits[k])+' تومان');});
     Object.keys(oldBenefits).forEach(function(k){if(!Object.prototype.hasOwnProperty.call(nowBenefits,k))missingBenefits.push(k+' · '+Fmt.money(oldBenefits[k])+' تومان');});
     var benefitHtml=!hasPrevious?'<p>برای ماه قبل مزایایی ثبت نشده تا موارد جدید مشخص شوند.</p>':
-      '<div class="mzn-benefit-diff"><div><b>این ماه داشتی، ماه قبل نداشتی</b><ul>'+(newBenefits.length?newBenefits.map(function(x){return'<li>'+escH(x)+'</li>';}).join(''):'<li>مورد جدیدی ثبت نشده</li>')+'</ul></div><div><b>ماه قبل داشتی، این ماه نداشتی</b><ul>'+(missingBenefits.length?missingBenefits.map(function(x){return'<li>'+escH(x)+'</li>';}).join(''):'<li>موردی حذف یا جاافتاده نیست</li>')+'</ul></div></div>';
+      '<div class="mzn-benefit-diff"><div><b>این ماه داشتی، ماه قبل نداشتی</b><ul>'+(newBenefits.length?newBenefits.map(function(x){return'<li>'+escH(x)+'</li>';}).join(''):'<li>مورد جدیدی ثبت نشده</li>')+'</ul></div><div><b>ماه قبل داشتی، این ماه نداشتی</b><ul>'+(missingBenefits.length?missingBenefits.map(function(x){return'<li>'+escH(x)+'</li>';}).join(''):'<li>موردی حذف یا جاافتاده نیست</li>')+'</ul></div></div>'+(changedBenefits.length?'<div class="mzn-benefit-changed"><b>مبلغ مزایای مشترک تغییر کرده</b><ul>'+changedBenefits.map(function(x){return'<li>'+escH(x)+'</li>';}).join('')+'</ul></div>':'');
     var goalSnapshot=Achievements.snapshot(null,{year:year,mi:mi},currentMonth,cfg);
     var automatic=Achievements.getProgressForMonth(year,mi,currentMonth,cfg),goalHtml=automatic.map(function(g){return'<div class="mzn-month-goal"><div><b>'+escH(g.title)+'</b><span class="'+(g.done?'done':'pending')+'">'+(g.done?'تکمیل شد ✓':'در حال پیشرفت')+'</span></div><small>'+escH(g.desc)+'</small><div class="mzn-goal-progress"><i style="width:'+g.progress.toFixed(1)+'%"></i></div><small>'+g.currentLabel+' · '+g.progress.toFixed(0)+'٪</small></div>';}).join('');
     function monthOrdinal(date){var p=Jalali.parse(date);return p?p[0]*12+p[1]:null;}
