@@ -52,6 +52,7 @@ assert.match(read('index.html'),/apple-mobile-web-app-capable/,'iOS web app meta
 assert.match(read('index-1.html'),/mizan-premium-motion-v1/,'App motion layer missing');
 assert.match(read('index-1.html'),/mizan-enhancements\.js\?v=54/,'Enhancement cache version mismatch');
 const appHtml=read('index-1.html');
+const ext=read('mizan-enhancements.js');
 assert.ok(appHtml.includes('projectedWebsiteSales')&&appHtml.includes('projectedStoreSales'),'Separate website and in-person sales forecast fields missing');
 const forecastStart=appHtml.indexOf('id="salary-forecast-card"'),forecastEnd=appHtml.indexOf('frag.appendChild(ac)',forecastStart),forecastSection=forecastStart>=0&&forecastEnd>forecastStart?appHtml.slice(forecastStart,forecastEnd):'';
 assert.ok(forecastSection&&forecastSection.includes('forecast-metric')&&forecastSection.includes('فروش پیش‌بینی‌شده وب‌سایت')&&forecastSection.includes('فروش پیش‌بینی‌شده حضوری'),'Salary forecast must use separate bordered metric cards');
