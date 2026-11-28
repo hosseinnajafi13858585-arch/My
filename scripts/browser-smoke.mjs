@@ -174,9 +174,12 @@ try{
     await appFrame.locator('#app').evaluate(()=>{window.__mznAttendancePromptedDate=null;window.__mznAttendancePromptOpen=false;App.navigate('dashboard');});
     await appFrame.locator('#mzn-att-leave').waitFor({state:'visible',timeout:10000});
     await appFrame.locator('#mzn-att-leave').click();
+    await appFrame.locator('#mzn-att-reason').waitFor({state:'visible',timeout:10000});
+    await appFrame.locator('#mzn-att-reason').fill('کار شخصی - تست خودکار');
+    await appFrame.locator('#mzn-att-reason-save').click();
     const automaticLeave=await appFrame.locator('#app').evaluate(()=>{
       const fixture=window.__mznAttendanceSmoke,p=Jalali.parse(fixture.date),m=Store.loadMonth(p[0],p[1]-1);
-      const row=(m.leaves||[]).find(x=>x.date===fixture.date&&x.type==='full'&&x.reason==='امروز مغازه نیستم');
+      const row=(m.leaves||[]).find(x=>x.date===fixture.date&&x.type==='full'&&x.reason==='کار شخصی - تست خودکار');
       if(fixture.previous===null)localStorage.removeItem(fixture.key);else localStorage.setItem(fixture.key,fixture.previous);
       return !!row;
     });
