@@ -153,6 +153,10 @@ try{
   if(!salaryForecast.valid||salaryForecast.commissionRate!==5||salaryForecast.low>salaryForecast.base||salaryForecast.base>salaryForecast.high||!salaryForecast.finite||salaryForecast.remaining<0||salaryForecast.elapsed<1)throw new Error('Salary forecast calculation failed: '+JSON.stringify(salaryForecast));
   const forecastUi=await appFrame.locator('#salary-forecast-card').innerText();
   if(!forecastUi.includes('پورسانت')||!forecastUi.includes('هزینه قابل‌تسویه')||!forecastUi.includes('ساعت کار پیش‌بینی‌شده'))throw new Error('Monthly salary forecast breakdown is incomplete: '+forecastUi);
+  await appFrame.locator('#app').evaluate(()=>window.App.navigate('dashboard'));
+  await appFrame.locator('#mzn-salary-forecast').waitFor({state:'visible',timeout:10000});
+  const dashboardForecast=await appFrame.locator('#mzn-salary-forecast').innerText();
+  if(!dashboardForecast.includes('پیش‌بینی حقوق این ماه')||!dashboardForecast.includes('حقوق خالص پیش‌بینی‌شده')||!dashboardForecast.includes('ساعت کار پیش‌بینی‌شده')||!dashboardForecast.includes('سهم از ناخالص'))throw new Error('Actual home dashboard salary forecast is missing required details: '+dashboardForecast);
   const monthFixture=await appFrame.locator('#app').evaluate(()=>{
     const year=1405,mi=8,month=mi+1,key=Store.mkey(year,mi),previous=localStorage.getItem(key);window.__mznMonthFixture={key,previous};
     const early=Jalali.fmt(year,month,1),late=Jalali.fmt(year,month,2),data=Store.blank();
