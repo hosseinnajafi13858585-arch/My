@@ -462,7 +462,7 @@
   }
 
   function addGregorianDays(date,days){var p=String(date||'').split('-').map(Number);if(p.length!==3||p.some(function(x){return!Number.isFinite(x);}))return'';var d=new Date(Date.UTC(p[0],p[1]-1,p[2]));d.setUTCDate(d.getUTCDate()+days);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');}
-  function notificationStage(dueDate,todayDate){if(!dueDate||!todayDate)return null;if(dueDate===todayDate)return'due';if(addGregorianDays(dueDate,-1)===todayDate)return'day_before';return null;}
+  function notificationStage(dueDate,todayDate){if(!dueDate||!todayDate)return null;var due=Date.parse(dueDate+'T00:00:00Z'),today=Date.parse(todayDate+'T00:00:00Z');if(!Number.isFinite(due)||!Number.isFinite(today))return null;var diff=Math.round((due-today)/86400000);if(diff===0)return'due';if(diff===1)return'day_before';if(diff<0&&diff>=-7)return'overdue';return null;}
   function tehranGregorianToday(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());}
   window.MizanNotificationDates={addDays:addGregorianDays,stage:notificationStage};
   function renderReminders() {
@@ -549,11 +549,11 @@
       try {
         var s = await session(); if (!s.user) return;
         var todayDate=tehranGregorianToday(),tomorrowDate=addGregorianDays(todayDate,1);
-        var due = await s.client.from('mizan_reminders').select('id,title,due_at,due_date').eq('completed', false).gte('due_date', todayDate).lte('due_date', tomorrowDate);
+        var due = await s.client.from('mizan_reminders').select('id,title,due_at,due_date').eq('completed', false).gte('due_date', addGregorianDays(todayDate,-7)).lte('due_date', tomorrowDate);
         if (due.error) throw due.error;
         await Promise.all((due.data || []).map(function (x) {
           var stage=notificationStage(x.due_date,todayDate);if(!stage)return null;
-          var when=stage==='day_before'?'فردا':'امروز';
+          var when=stage==='day_before'?'فردا':stage==='overdue'?'عقب‌افتاده':'امروز';
           return sendMizanNotification('یادآوری '+when+' · میزان', x.title, 'reminder:'+x.id+':'+x.due_date+':'+stage, 'reminder', {reminder_id:x.id,due_at:x.due_at,due_date:x.due_date,stage:stage});
         }));
       } catch (e) { console.warn('Reminder notification check failed', e); }
@@ -835,7 +835,7 @@
   }
   async function checkGlobalFinanceDue(){
     try{var s=await session();if(!s.user)return;var j=tehranJalaliNow(),jdate=Jalali.faDigits(Jalali.fmt(j.year,j.month,j.day)),todayISO=jToISO(jdate),tomorrowISO=jToISO(jAddDays(jdate,1));
-      var q=await Promise.all([s.client.from('installments').select('id,plan_id,installment_number,amount,paid_amount,due_date').gte('due_date',todayISO).lte('due_date',tomorrowISO),s.client.from('installment_plans').select('id,title'),s.client.from('personal_debt').select('id,creditor_name,amount,paid_amount,due_date').gte('due_date',todayISO).lte('due_date',tomorrowISO)]);
+      var fromISO=jToISO(jAddDays(jdate,-7));var q=await Promise.all([s.client.from('installments').select('id,plan_id,installment_number,amount,paid_amount,due_date').gte('due_date',fromISO).lte('due_date',tomorrowISO),s.client.from('installment_plans').select('id,title'),s.client.from('personal_debt').select('id,creditor_name,amount,paid_amount,due_date').gte('due_date',fromISO).lte('due_date',tomorrowISO)]);
       q.forEach(function(x){if(x.error)throw x.error;});var tasks=[];
       (q[0].data||[]).forEach(function(x){if(!x.due_date||num(x.paid_amount)>=num(x.amount))return;var stage=notificationStage(x.due_date,todayISO);if(!stage)return;var p=(q[1].data||[]).find(function(v){return v.id===x.plan_id;});var when=stage==='day_before'?'فردا':'امروز';tasks.push(sendMizanNotification('قسط '+when+' · '+x.installment_number+' · '+(p&&p.title||'برنامه اقساط'),'مانده قسط: '+money(Math.max(0,num(x.amount)-num(x.paid_amount))),'installment:'+x.id+':'+x.due_date+':'+stage,'installment',{installment_id:x.id,due_date:x.due_date,amount:x.amount,paid_amount:x.paid_amount,stage:stage}));});
       (q[2].data||[]).forEach(function(x){if(!x.due_date||num(x.paid_amount)>=num(x.amount))return;var stage=notificationStage(x.due_date,todayISO);if(!stage)return;var when=stage==='day_before'?'فردا':'امروز';tasks.push(sendMizanNotification('بدهی '+when+' · '+(x.creditor_name||'بدهی ثبت‌شده'),'مانده بدهی: '+money(Math.max(0,num(x.amount)-num(x.paid_amount))),'debt:'+x.id+':'+x.due_date+':'+stage,'debt',{debt_id:x.id,due_date:x.due_date,amount:x.amount,paid_amount:x.paid_amount,stage:stage}));});
