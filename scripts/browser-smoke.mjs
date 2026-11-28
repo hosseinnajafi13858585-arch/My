@@ -271,9 +271,11 @@ try{
   await appFrame.locator('#rf-time').fill('09:30');
   const expectedReminder=await appFrame.locator('#app').evaluate(()=>{const t=Jalali.today(),g=Jalali.toGregorian(t[0],t[1],t[2]),utc=Date.UTC(g[0],g[1]-1,g[2],9,30)-210*60000;return new Date(utc).toISOString();});
   await appFrame.locator('#rf-sv').click();
-  await appFrame.locator('.reminder-item').waitFor({state:'visible',timeout:10000});
+  await appFrame.locator('#app').evaluate(()=>new Promise(resolve=>setTimeout(resolve,150)));
   const savedReminder=await appFrame.locator('#app').evaluate(()=>window.Reminders.load().find(x=>x.title==='تست ساعت تهران')?.dateTime||null);
   if(savedReminder!==expectedReminder)throw new Error('Reminder time was not saved as Jalali date and Tehran time: '+savedReminder+' expected '+expectedReminder);
+  await appFrame.locator('#app').evaluate(()=>window.App.navigate('reminders'));
+  await appFrame.locator('.reminder-item').waitFor({state:'visible',timeout:10000});
   await appFrame.locator('#app').evaluate(()=>window.App.navigate('settings'));
   await appFrame.locator('#stor-body').waitFor({state:'visible'});
   await appFrame.locator('#stor-body').getByText('داده‌های محلی میزان',{exact:true}).waitFor({state:'visible',timeout:10000});
