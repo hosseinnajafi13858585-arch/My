@@ -2664,7 +2664,7 @@ var App=(function(){
     });
   }
   function localReminderAddDays(date,days){var p=String(date||'').split('-').map(Number);if(p.length!==3||p.some(function(x){return!Number.isFinite(x);}))return'';var d=new Date(Date.UTC(p[0],p[1]-1,p[2]));d.setUTCDate(d.getUTCDate()+days);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');}
-  function localReminderStage(dueDate,todayDate){if(dueDate===todayDate)return'due';if(localReminderAddDays(dueDate,-1)===todayDate)return'day_before';return null;}
+  function localReminderStage(dueDate,todayDate){if(!dueDate||!todayDate)return null;var due=Date.parse(dueDate+'T00:00:00Z'),today=Date.parse(todayDate+'T00:00:00Z');if(!Number.isFinite(due)||!Number.isFinite(today))return null;var diff=Math.round((due-today)/86400000);if(diff===0)return'due';if(diff===1)return'day_before';if(diff<0&&diff>=-7)return'overdue';return null;}
   function localTehranDate(date){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);}
   window.MizanReminderNotificationDates={addDays:localReminderAddDays,stage:localReminderStage};
   var localReminderNotificationTimer=null;
@@ -2681,7 +2681,7 @@ var App=(function(){
           var dueDate=r.financeDueDate||localTehranDate(new Date(dueAt)),stage=localReminderStage(dueDate,todayDate);if(!stage)return;
           var key=r.financeInstallmentId?'mizan-installment-notified:'+r.financeInstallmentId+':'+dueDate+':'+stage:'mizan-reminder-notified:'+r.id+':'+r.dateTime+':'+stage;
           if(localStorage.getItem(key))return;
-          var when=stage==='day_before'?'فردا':'امروز';
+          var when=stage==='day_before'?'فردا':stage==='overdue'?'عقب‌افتاده':'امروز';
           var title=r.financeInstallmentId?'قسط '+when+' در میزان':(r.title||'یادآوری میزان');
           var body=(r.notes||'زمان یادآوری فرا رسیده است.')+' · موعد '+when;
           var options={body:body,tag:key,icon:'./icon.svg',data:{url:'./'}};
