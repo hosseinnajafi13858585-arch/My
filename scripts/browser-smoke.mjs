@@ -236,7 +236,7 @@ try{
   if(desktopPopupBounds.width>desktopPopupBounds.viewport+1)throw new Error('Settlement popup overflows desktop viewport: '+JSON.stringify(desktopPopupBounds));
   await page.setViewportSize({width:390,height:844});
   const settlementReport=await appFrame.locator('#mzn-settlement-report').innerText();
-  if(!settlementReport.includes('فروش حضوری')||!settlementReport.includes('فروش وب‌سایت')||!settlementReport.includes('ساعت کاری')||!settlementReport.includes('حقوق خالص')||!settlementReport.includes('پورسانت')||!settlementReport.includes('هزینه‌ها')||settlementReport.includes('کسورات')||!settlementReport.includes('اهداف این ماه')||!settlementReport.includes('موارد دریافتی و مزایا')||!settlementReport.includes('این ماه داشتی، ماه قبل نداشتی'))throw new Error('Settlement popup is missing metrics, monthly goals or benefit differences, or shows deductions: '+settlementReport);
+  if(!settlementReport.includes('فروش حضوری')||!settlementReport.includes('فروش وب‌سایت')||!settlementReport.includes('ساعت کاری')||!settlementReport.includes('حقوق خالص')||!settlementReport.includes('پورسانت')||!settlementReport.includes('درصد پورسانت')||!settlementReport.includes('هزینه‌ها')||settlementReport.includes('کسورات')||!settlementReport.includes('اهداف این ماه')||!settlementReport.includes('موارد دریافتی و مزایا')||!settlementReport.includes('این ماه داشتی، ماه قبل نداشتی'))throw new Error('Settlement popup is missing metrics, monthly goals or benefit differences, or shows deductions: '+settlementReport);
   await appFrame.locator('#mzn-settlement-close').click();
   await appFrame.locator('#app').evaluate(()=>window.App.openMonth(1405,8));
   await appFrame.locator('#md-settle').waitFor({state:'detached',timeout:10000});
