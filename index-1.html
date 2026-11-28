@@ -1463,24 +1463,61 @@ var Articles=(function(){
   return{load:load,add:add,update:update,remove:remove};
 })();
 var Achievements=(function(){
- var N='achievements';
- var DEFS=[
-  {id:'seller_100m',title:'صد میلیونی',desc:'فروش ماهانه ۱۰۰ میلیون تومان',icon:'trophy',target:100000000,unit:'تومان',value:function(s){return s.sales;}},
-  {id:'seller_200m',title:'دویست میلیونی',desc:'فروش ماهانه ۲۰۰ میلیون تومان',icon:'award',target:200000000,unit:'تومان',value:function(s){return s.sales;}},
-  {id:'hard_worker',title:'کارگر کوشا',desc:'حداقل ۳۱۰ ساعت کار در ماه',icon:'zap',target:310,unit:'ساعت',value:function(s){return s.hours;}},
-  {id:'commission_3m',title:'استاد پورسانت',desc:'دریافت حداقل ۳ میلیون تومان پورسانت',icon:'percent',target:3000000,unit:'تومان',value:function(s){return s.commission;}},
-  {id:'attendance_26',title:'منظم و پرتلاش',desc:'ثبت حداقل ۲۶ روز کاری در ماه',icon:'calendar',target:26,unit:'روز',value:function(s){return s.workDays;}},
-  {id:'no_missing',title:'حضور کامل',desc:'یک ماه بدون روز کاریِ ثبت‌نشده',icon:'shield',target:1,unit:'تکمیل',value:function(s){return s.noMissing?1:0;}},
-  {id:'steady_sales',title:'فروش مستمر',desc:'حداقل ۵۰ میلیون فروش در ۲۰ روز کاری',icon:'trendingUp',target:50000000,unit:'تومان',value:function(s){return s.sales;}},
-  {id:'expense_control',title:'مدیریت هزینه',desc:'هزینه‌ها حداکثر ۳۰٪ فروش ماهانه باشد',icon:'wallet',target:30,unit:'٪',value:function(s){return s.sales>0&&s.expenses>0?s.expenses/s.sales*100:0;}}
- ];
- function monthInfo(){var parts=new Intl.DateTimeFormat('en-US-u-ca-persian',{timeZone:'Asia/Tehran',year:'numeric',month:'numeric'}).formatToParts(new Date()),v={};parts.forEach(function(p){if(p.type!=='literal')v[p.type]=Number(p.value);});return{year:v.year,month:v.month,key:String(v.year)+'-'+String(v.month).padStart(2,'0')};}
- function snapshot(u,m){m=m||monthInfo();var rows=(Records.getAll(u)||[]).filter(function(r){return +r.year===m.year&&+r.mi===m.month;}),o={rows:rows,sales:0,hours:0,commission:0,workDays:0,expenses:0,noMissing:false};rows.forEach(function(r){var x=r.stats||{};o.sales+=+x.totalSales||0;o.hours+=+x.totalHours||0;o.commission+=+x.commission||0;o.workDays+=+x.workDays||0;o.expenses+=+x.totalExpenses||0;});o.noMissing=rows.length>0&&o.workDays>0&&rows.every(function(r){try{return Payroll.missingDays(r.data,r.year,r.mi).length===0;}catch(e){return false;}});return o;}
- function key(u,m){return Store.auxKey(N+'-'+(m||monthInfo().key),u);}
- function getUnlocked(u,m){return LS.getJ(key(u,m),[]);}
- function checkAll(u){try{var m=monthInfo(),s=snapshot(u,m),unlocked=getUnlocked(u,m.key),fresh=[];DEFS.forEach(function(d){var v=+d.value(s)||0,ok=d.id==='expense_control'?(s.sales>=50000000&&s.expenses>0&&s.expenses<=s.sales*.30):d.id==='steady_sales'?(s.sales>=50000000&&s.workDays>=20):v>=d.target;if(ok&&unlocked.indexOf(d.id)<0){unlocked.push(d.id);fresh.push(d);}});if(fresh.length)LS.setJ(key(u,m.key),unlocked);return{unlocked:unlocked,newOnes:fresh,defs:DEFS,month:m.key};}catch(e){console.warn('Monthly goals check failed',e);return{unlocked:[],newOnes:[],defs:DEFS,month:monthInfo().key};}}
- function getProgress(u){try{var m=monthInfo(),s=snapshot(u,m),state=checkAll(u);return DEFS.map(function(d){var v=+d.value(s)||0,p=d.id==='expense_control'?(s.sales>=50000000&&s.expenses>0?Math.min(100,30/(s.expenses/s.sales*100)*100):0):d.id==='steady_sales'?(s.workDays>=20?Math.min(100,s.sales/50000000*100):Math.min(99,s.workDays/20*100)):Math.min(100,Math.max(0,d.target>0?v/d.target*100:0));var cur=d.unit==='تومان'?Math.round(v).toLocaleString('fa-IR'):v.toLocaleString('fa-IR',{maximumFractionDigits:1});return Object.assign({},d,{unlocked:state.unlocked.indexOf(d.id)>=0,progress:p,currentLabel:cur+' / '+d.target.toLocaleString('fa-IR')+' '+d.unit});});}catch(e){return DEFS.map(function(d){return Object.assign({},d,{unlocked:false,progress:0,currentLabel:'—'});});}}
- return{DEFS:DEFS,checkAll:checkAll,getProgress:getProgress,getUnlocked:getUnlocked,monthInfo:monthInfo,snapshot:snapshot};
+  var N='achievements';
+  var DEFS=[
+    {id:'commission_3pct',title:'رسیدن به پورسانت ۳٪',desc:'نرخ پورسانت واقعی محاسبه‌شده به ۳ درصد برسد',target:3,unit:'٪',value:function(s){return s.commissionPct;}},
+    {id:'sales_growth',title:'رشد فروش ماهانه',desc:'فروش این ماه حداقل ۵٪ بیشتر از فروش ماه قبل باشد',unit:'تومان',targetValue:function(s){return s.salesTarget;},value:function(s){return s.sales;}},
+    {id:'work_hours',title:'ساعت کاری منظم',desc:'حداقل ۱۶۰ ساعت یا ۳٪ بیشتر از ماه قبل کار ثبت شود',unit:'ساعت',targetValue:function(s){return s.hoursTarget;},value:function(s){return s.hours;}},
+    {id:'attendance_90',title:'ثبت منظم ورود و خروج',desc:'ورود و خروج حداقل ۹۰٪ روزهای کاری سپری‌شده ثبت شود',target:90,unit:'٪',value:function(s){return s.attendanceRate;}},
+    {id:'sales_days_12',title:'فروش مستمر',desc:'در حداقل ۱۲ روز متفاوت فروش ثبت شود',target:12,unit:'روز',value:function(s){return s.salesDays;}},
+    {id:'online_share_10',title:'تقویت فروش اینترنتی',desc:'سهم فروش وب‌سایت به حداقل ۱۰٪ کل فروش برسد',target:10,unit:'٪',value:function(s){return s.websiteSharePct;}}
+  ];
+  function monthInfo(){
+    var parts=new Intl.DateTimeFormat('en-US-u-ca-persian',{timeZone:'Asia/Tehran',year:'numeric',month:'numeric'}).formatToParts(new Date()),v={};
+    parts.forEach(function(p){if(p.type!=='literal')v[p.type]=Number(p.value);});
+    return{year:v.year,month:v.month,mi:v.month-1,key:String(v.year)+'-'+String(v.month).padStart(2,'0')};
+  }
+  function monthKey(year,mi){return String(year)+'-'+String(mi+1).padStart(2,'0');}
+  function snapshot(u,m,monthData,settings){
+    m=m||monthInfo();
+    var year=Number(m.year),mi=m.mi!=null?Number(m.mi):Number(m.month)-1,data=monthData||Store.loadMonth(year,mi,u),cfg=settings||Store.loadSettings(u),stats=Payroll.compute(data,cfg);
+    var today=Jalali.today(),isCurrent=today[0]===year&&today[1]===mi+1,isPast=(year*12+mi+1)<(today[0]*12+today[1]),cutoff=isCurrent?today[2]:isPast?Jalali.daysInMonth(year,mi+1):0;
+    var excluded={},worked={},salesDates={};
+    (data.leaves||[]).forEach(function(l){if(l.type==='full'||l.type==='store_closed')excluded[String(l.date)]=true;});
+    (data.hours||[]).forEach(function(h){if(Number(h.hours)>0)worked[String(h.date)]=true;});
+    (data.websiteSales||[]).concat(data.storeSales||[]).forEach(function(x){if(Number(x.amount)>0)salesDates[String(x.date)]=true;});
+    var expectedDays=0;
+    for(var d=1;d<=cutoff;d++){var date=Jalali.fmt(year,mi+1,d);if(Jalali.weekday(year,mi+1,d)!==6&&!excluded[date])expectedDays++;}
+    var salesDays=Object.keys(salesDates).length,attendanceRate=expectedDays?Math.min(100,Object.keys(worked).length/expectedDays*100):0;
+    var previousYear=mi===0?year-1:year,previousMi=mi===0?11:mi-1,previousStats=Payroll.compute(Store.loadMonth(previousYear,previousMi,u),cfg);
+    var salesTarget=previousStats.totalSales>0?previousStats.totalSales*1.05:50000000;
+    var hoursTarget=previousStats.totalHours>0?Math.max(120,previousStats.totalHours*1.03):160;
+    return Object.assign({},stats,{rows:[{year:year,mi:mi,stats:stats,data:data}],sales:stats.totalSales,hours:stats.totalHours,commission:stats.commission,workDays:stats.workDays,expenses:stats.totalExpenses,netSalary:stats.netSalary,commissionPct:stats.commissionPct,salesDays:salesDays,attendanceRate:attendanceRate,expectedDays:expectedDays,websiteSharePct:stats.totalSales>0?stats.websiteSales/stats.totalSales*100:0,salesTarget:salesTarget,hoursTarget:hoursTarget,monthKey:monthKey(year,mi),noMissing:expectedDays>0&&attendanceRate>=100});
+  }
+  function key(u,m){return Store.auxKey(N+'-'+(m||monthInfo().key),u);}
+  function getUnlocked(u,m){return LS.getJ(key(u,m),[]);}
+  function progressRows(s,unlocked){
+    unlocked=unlocked||[];
+    return DEFS.map(function(d){
+      var v=Math.max(0,Number(d.value(s))||0),target=Number(d.targetValue?d.targetValue(s):d.target)||0,p=target>0?Math.min(100,Math.max(0,v/target*100)):0,done=target>0&&v>=target;
+      var fmt=function(n){return d.unit==='تومان'?Math.round(n).toLocaleString('fa-IR'):Number(n).toLocaleString('fa-IR',{maximumFractionDigits:1});};
+      return Object.assign({},d,{target:target,unlocked:done||unlocked.indexOf(d.id)>=0,progress:p,currentLabel:fmt(v)+' / '+fmt(target)+' '+d.unit,actualValue:v,done:done});
+    });
+  }
+  function checkAll(u){
+    try{
+      var m=monthInfo(),s=snapshot(u,m),unlocked=getUnlocked(u,m.key),fresh=[];
+      DEFS.forEach(function(d){var target=Number(d.targetValue?d.targetValue(s):d.target)||0,v=Number(d.value(s))||0;if(target>0&&v>=target&&unlocked.indexOf(d.id)<0){unlocked.push(d.id);fresh.push(d);}});
+      if(fresh.length)LS.setJ(key(u,m.key),unlocked);
+      return{unlocked:unlocked,newOnes:fresh,defs:DEFS,month:m.key,snapshot:s};
+    }catch(e){console.warn('Monthly goals check failed',e);return{unlocked:[],newOnes:[],defs:DEFS,month:monthInfo().key};}
+  }
+  function getProgress(u){try{var m=monthInfo(),s=snapshot(u,m),state=checkAll(u);return progressRows(s,state.unlocked);}catch(e){console.warn('Monthly goals progress failed',e);return[];}}
+  function getProgressForMonth(year,mi,monthData,settings,u){
+    var m={year:Number(year),mi:Number(mi),month:Number(mi)+1,key:monthKey(Number(year),Number(mi))},s=snapshot(u,m,monthData,settings);
+    return progressRows(s,getUnlocked(u,m.key));
+  }
+  return{DEFS:DEFS,checkAll:checkAll,getProgress:getProgress,getProgressForMonth:getProgressForMonth,getUnlocked:getUnlocked,monthInfo:monthInfo,snapshot:snapshot};
 })();
 </script>
 <script>
@@ -2122,7 +2159,7 @@ var UI=(function(){
         Toast.success('تسویه ماه ثبت و اطلاعات قفل شد');App.openMonth(state.year,state.mi);
         var currentLabel=Jalali.MONTHS[state.mi].fa+' '+state.year,previousLabel=Jalali.MONTHS[previousMi].fa+' '+previousYear;
         setTimeout(function(){
-          Modal.open({title:'گزارش عملکرد و مقایسه ماهانه',size:'xl',body:buildSettlementComparisonHtml(stats,previousStats,currentLabel,previousLabel,previousHasData),footer:'<button class="btn btn-primary" id="mzn-settlement-close">متوجه شدم</button>'});
+          Modal.open({title:'گزارش عملکرد و مقایسه ماهانه',size:'xl',body:buildSettlementComparisonHtml(stats,previousStats,currentLabel,previousLabel,previousHasData,month,previousMonth,state.year,state.mi,cfg),footer:'<button class="btn btn-primary" id="mzn-settlement-close">متوجه شدم</button>'});
           var closeBtn=document.getElementById('mzn-settlement-close');if(closeBtn)closeBtn.addEventListener('click',Modal.close);
         },80);
       });
@@ -2199,7 +2236,7 @@ var UI=(function(){
     var prog=Achievements.getProgress(),ucnt=prog.filter(function(a){return a.unlocked;}).length;
     var achSec=document.createElement('div');achSec.className='card card-pad';achSec.style.marginBottom='var(--sp3)';achSec.innerHTML='<div class="sec-hd"><span class="dot"></span>'+Icons.award+'<span>دستاوردها</span><span class="cnt">'+ucnt+'/'+prog.length+'</span></div><div class="ach-grid stagger">'+prog.map(function(a){return'<div class="ach-badge '+(a.unlocked?'unlocked':'locked')+'"><div class="ab-ico">'+(Icons[a.icon]||Icons.star)+'</div><div class="ab-title">'+a.title+'</div><div class="ab-desc">'+a.desc+'</div><div class="ab-desc">'+(a.currentLabel||'')+'</div><div class="progress-bar" style="height:4px;margin-top:5px"><div class="pb-fill" style="width:'+(a.progress||0)+'%"></div></div></div>';}).join('')+'</div>';frag.appendChild(achSec);
     var goals=Goals.load();var goalSec=document.createElement('div');goalSec.className='card card-pad';goalSec.innerHTML='<div class="sec-hd"><span class="dot"></span>'+Icons.target+'<span>اهداف</span><span class="cnt">'+goals.length+'</span></div><div id="goal-list"></div>';frag.appendChild(goalSec);
-    function renderGoals(){try{var gl=document.getElementById('goal-list');if(!gl)return;if(!goals.length){gl.innerHTML='<div class="empty">'+Icons.flag+'<p>هدفی ثبت نشده</p></div>';return;}var snap=Achievements.snapshot(),labels={sales:'فروش همین ماه',hours:'ساعت کار همین ماه',commission:'پورسانت همین ماه',workDays:'روزهای کاری همین ماه',expenses:'هزینه‌های همین ماه',netSalary:'حقوق خالص همین ماه'};gl.innerHTML=goals.map(function(g){var target=Number(g.targetAmount)||0,saved=Number(g.currentAmount)||0,metric=g.metric||'auto',titleText=String((g.title||'')+' '+(g.description||'')),metric=metric==='auto'?(/فروش/.test(titleText)?'sales':/ساعت|کارکرد/.test(titleText)?'hours':/پورسانت/.test(titleText)?'commission':/روز کاری|حضور/.test(titleText)?'workDays':/هزینه|خرج/.test(titleText)?'expenses':/حقوق/.test(titleText)?'netSalary':'manual'):metric,base=metric==='sales'?snap.sales:metric==='hours'?snap.hours:metric==='commission'?snap.commission:metric==='workDays'?snap.workDays:metric==='expenses'?snap.expenses:metric==='netSalary'?snap.rows.reduce(function(a,r){return a+(Number((r.stats||{}).netSalary)||0);},0):saved,p=target>0?Math.min(100,Math.max(0,base/target*100)):Math.min(100,Math.max(0,g.progress||0)),done=target>0&&base>=target,stC=g.status==='stopped'?'stopped':done?'completed':'inprogress',stL=g.status==='stopped'?'متوقف شده':done?'تکمیل شده':'در حال انجام';return'<div class="goal-card"><div class="gc-top"><div class="gc-title">'+escH(g.title||'')+'</div><span class="goal-status '+stC+'">'+stL+'</span></div>'+(g.description?'<div class="gc-desc">'+escH(g.description)+'</div>':'')+'<div class="gc-meta">'+(g.startDate?'<span>شروع: '+Fmt.fullDate(g.startDate)+'</span>':'')+(g.endDate?'<span>پایان: '+Fmt.fullDate(g.endDate)+'</span>':'')+'<span>مبنای محاسبه: '+(labels[metric]||'پس‌انداز دستی')+'</span></div><div class="gc-pct-row"><span class="gc-pct-lbl">پیشرفت: '+p.toFixed(0)+'٪</span></div>'+(target>0?'<div class="gc-desc">'+(done?'هدف تکمیل شد 🎉':'مانده تا هدف: '+Fmt.money(Math.max(0,target-base)))+'</div>':'')+'<div class="progress-bar"><div class="pb-fill" style="width:'+p+'%"></div></div><div class="gc-act"><button class="rb ed" data-edit="'+g.id+'">'+Icons.edit+'</button><button class="rb dl" data-del="'+g.id+'">'+Icons.trash+'</button></div></div>';}).join('');gl.querySelectorAll('[data-edit]').forEach(function(b){b.addEventListener('click',function(){App.openGoalForm(b.dataset.edit);});});gl.querySelectorAll('[data-del]').forEach(function(b){b.addEventListener('click',function(){Goals.remove(b.dataset.del);goals.splice(goals.findIndex(function(g){return g.id===b.dataset.del;}),1);renderGoals();Toast.success('حذف شد');});});}catch(e){console.warn('Goal rendering failed',e);}}setTimeout(function(){var btn=document.getElementById('add-goal');if(btn)btn.addEventListener('click',function(){App.openGoalForm();});renderGoals();},50);
+    function renderGoals(){try{var gl=document.getElementById('goal-list');if(!gl)return;if(!goals.length){gl.innerHTML='<div class="empty">'+Icons.flag+'<p>هدفی ثبت نشده</p></div>';return;}var snap=Achievements.snapshot(),labels={sales:'فروش همین ماه',hours:'ساعت کار همین ماه',commission:'پورسانت همین ماه',commissionPct:'درصد پورسانت همین ماه',attendanceRate:'درصد ثبت ورود و خروج همین ماه',salesDays:'روزهای دارای فروش همین ماه',websiteSharePct:'سهم فروش وب‌سایت همین ماه',workDays:'روزهای کاری همین ماه',expenses:'هزینه‌های همین ماه',netSalary:'حقوق خالص همین ماه'};gl.innerHTML=goals.map(function(g){var target=Number(g.targetAmount)||0,saved=Number(g.currentAmount)||0,metric=g.metric||'auto',titleText=String((g.title||'')+' '+(g.description||'')),metric=metric==='auto'?(/فروش/.test(titleText)?'sales':/ساعت|کارکرد/.test(titleText)?'hours':/پورسانت/.test(titleText)?'commission':/روز کاری|حضور/.test(titleText)?'workDays':/هزینه|خرج/.test(titleText)?'expenses':/حقوق/.test(titleText)?'netSalary':'manual'):metric,base=metric==='sales'?snap.sales:metric==='hours'?snap.hours:metric==='commission'?snap.commission:metric==='commissionPct'?snap.commissionPct:metric==='attendanceRate'?snap.attendanceRate:metric==='salesDays'?snap.salesDays:metric==='websiteSharePct'?snap.websiteSharePct:metric==='workDays'?snap.workDays:metric==='expenses'?snap.expenses:metric==='netSalary'?snap.netSalary:saved,p=target>0?Math.min(100,Math.max(0,base/target*100)):Math.min(100,Math.max(0,g.progress||0)),done=target>0&&base>=target,stC=g.status==='stopped'?'stopped':done?'completed':'inprogress',stL=g.status==='stopped'?'متوقف شده':done?'تکمیل شده':'در حال انجام';return'<div class="goal-card"><div class="gc-top"><div class="gc-title">'+escH(g.title||'')+'</div><span class="goal-status '+stC+'">'+stL+'</span></div>'+(g.description?'<div class="gc-desc">'+escH(g.description)+'</div>':'')+'<div class="gc-meta">'+(g.startDate?'<span>شروع: '+Fmt.fullDate(g.startDate)+'</span>':'')+(g.endDate?'<span>پایان: '+Fmt.fullDate(g.endDate)+'</span>':'')+'<span>مبنای محاسبه: '+(labels[metric]||'پس‌انداز دستی')+'</span></div><div class="gc-pct-row"><span class="gc-pct-lbl">پیشرفت: '+p.toFixed(0)+'٪</span></div>'+(target>0?'<div class="gc-desc">'+(done?'هدف تکمیل شد 🎉':'مانده تا هدف: '+Fmt.money(Math.max(0,target-base)))+'</div>':'')+'<div class="progress-bar"><div class="pb-fill" style="width:'+p+'%"></div></div><div class="gc-act"><button class="rb ed" data-edit="'+g.id+'">'+Icons.edit+'</button><button class="rb dl" data-del="'+g.id+'">'+Icons.trash+'</button></div></div>';}).join('');gl.querySelectorAll('[data-edit]').forEach(function(b){b.addEventListener('click',function(){App.openGoalForm(b.dataset.edit);});});gl.querySelectorAll('[data-del]').forEach(function(b){b.addEventListener('click',function(){Goals.remove(b.dataset.del);goals.splice(goals.findIndex(function(g){return g.id===b.dataset.del;}),1);renderGoals();Toast.success('حذف شد');});});}catch(e){console.warn('Goal rendering failed',e);}}setTimeout(function(){var btn=document.getElementById('add-goal');if(btn)btn.addEventListener('click',function(){App.openGoalForm();});renderGoals();},50);
     return frag;
   }
   function renderSettings(){
@@ -2905,6 +2942,6 @@ document.addEventListener('DOMContentLoaded',function(){
   App.init();
 },false);
 </script>
-<script src="./mizan-enhancements.js?v=51"></script>
+<script src="./mizan-enhancements.js?v=52"></script>
 </body>
 </html>
