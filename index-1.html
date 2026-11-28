@@ -2675,13 +2675,14 @@ var App=(function(){
     Modal.open({title:editing!=null?'ویرایش '+title:'ثبت '+title,body:'<div class="form-grid">'+makeDpf('sf-d',dd,'تاریخ')+'<div class="field field-full"><label>مبلغ (تومان)</label><input type="number" id="sf-a" value="'+(editing&&editing.amount||'')+'"></div><div class="field field-full"><label>توضیحات</label><input type="text" id="sf-n" value="'+escH(editing&&editing.notes||'')+'"></div></div>',footer:'<button class="btn btn-ghost" id="sf-c">انصراف</button><button class="btn btn-primary" id="sf-sv">'+Icons.save+'<span>ذخیره</span></button>'});
     setTimeout(function(){var dp=bindDp('sf-d',dd);var c=document.getElementById('sf-c');if(c)c.addEventListener('click',Modal.close);var sv=document.getElementById('sf-sv');if(sv)sv.addEventListener('click',function(){var date=dp.getValue();if(!date){Toast.error('تاریخ را انتخاب کنید');return;}var amount=parseInt(document.getElementById('sf-a').value,10);if(!amount||amount<=0){Toast.error('مبلغ معتبر وارد کنید');return;}var p=Jalali.parse(date);var mo=Store.loadMonth(p[0],p[1]-1);mo[key]=mo[key]||[];var rec={id:(editing&&editing.id)||Store.uid(),date:date,amount:amount,notes:document.getElementById('sf-n').value,channel:channel};if(editIdx!=null)mo[key][editIdx]=rec;else mo[key].push(rec);if(!Store.saveMonth(p[0],p[1]-1,mo)){Toast.error('این ماه تسویه و قفل شده است');return;}Modal.close();Toast.success('ذخیره شد');refresh();});},50);
   }
-  function markFullLeave(dateStr){
+  function markFullLeave(dateStr,reason){
+    reason=String(reason||'').trim();if(!reason){Toast.error('علت مرخصی را وارد کنید');return false;}
     var p=Jalali.parse(dateStr);if(!p){Toast.error('تاریخ معتبر نیست');return false;}
     var month=Store.loadMonth(p[0],p[1]-1),ev=Payroll.dayEvents(month,dateStr);
     if(ev.hours>0||ev.fullLeave||ev.hourlyLeave||ev.storeClosed){Toast.error('برای این روز قبلاً کارکرد یا وضعیت ثبت شده است');return false;}
     month.leaves=month.leaves||[];
     if(month.leaves.some(function(item){return item.date===dateStr;})){Toast.error('برای این روز مرخصی ثبت شده است');return false;}
-    month.leaves.push({id:Store.uid(),date:dateStr,type:'full',reason:'امروز مغازه نیستم'});
+    month.leaves.push({id:Store.uid(),date:dateStr,type:'full',reason:reason});
     if(!Store.saveMonth(p[0],p[1]-1,month)){Toast.error('ثبت مرخصی انجام نشد؛ ممکن است ماه قفل شده باشد');return false;}
     Toast.success('مرخصی کامل امروز ثبت شد');refresh();return true;
   }
@@ -2845,6 +2846,6 @@ document.addEventListener('DOMContentLoaded',function(){
   App.init();
 },false);
 </script>
-<script src="./mizan-enhancements.js?v=47"></script>
+<script src="./mizan-enhancements.js?v=48"></script>
 </body>
 </html>
