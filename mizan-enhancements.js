@@ -156,9 +156,22 @@
     var max = Math.max(1, ...week.map(function (x) { return Math.max(x.sales, x.expenses); }));
     var quote = dailyQuote();
     var rems = Reminders.load().filter(function (r) { return !r.completed; }).sort(function (a, b) { return new Date(a.dateTime || 0) - new Date(b.dateTime || 0); }).slice(0, 3);
+    var forecast = Analytics.predict(d.month, t[2], t[0], t[1] - 1, d.cfg);
+    function sharePct(v) { return num(v).toLocaleString('fa-IR', { maximumFractionDigits: 1 }) + '٪'; }
+    var forecastHtml = '<div class="mzn-panel" id="mzn-salary-forecast" style="border:1px solid var(--mzn-border,var(--bd,rgba(0,0,0,.1)));background:var(--mzn-surface,var(--surf,rgba(255,255,255,.8)))">' +
+      '<div class="mzn-panel-head"><div><h3>پیش‌بینی حقوق این ماه</h3><p>برآورد تا پایان ماه بر اساس روزهای کاری و روند ثبت‌ها</p></div><span class="mzn-pill">تخمینی</span></div>' +
+      '<div style="display:flex;flex-direction:column;gap:4px;padding:13px 15px;border-radius:14px;background:var(--mzn-soft,var(--pris,rgba(35,107,77,.09)));margin-bottom:12px"><small style="font-size:11px;color:var(--mzn-muted,var(--txs,#64748b))">حقوق خالص پیش‌بینی‌شده</small><strong style="font-size:clamp(20px,4vw,27px);font-weight:900;color:var(--mzn-primary,var(--pri,#236b4d))">' + money(forecast.projectedNetSalary) + '</strong><span style="font-size:11px;color:var(--mzn-muted,var(--txs,#64748b))">بازه منطقی: ' + money(forecast.projectedNetSalaryLow) + ' تا ' + money(forecast.projectedNetSalaryHigh) + '</span></div>' +
+      '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">' +
+      '<div><small>حقوق پایه</small><b style="display:block">' + money(forecast.fixedSalary) + '</b></div>' +
+      '<div><small>پورسانت پیش‌بینی‌شده</small><b style="display:block">' + money(forecast.projectedCommission) + '</b><small>نرخ از فروش: ' + sharePct(forecast.commissionPct) + ' · سهم از ناخالص: ' + sharePct(forecast.commissionSharePct) + '</small></div>' +
+      '<div><small>هزینه قابل‌تسویه</small><b style="display:block">' + money(forecast.projectedExpenses) + '</b><small>سهم از ناخالص: ' + sharePct(forecast.expenseSharePct) + '</small></div>' +
+      '<div><small>ساعت کار پیش‌بینی‌شده</small><b style="display:block">' + num(forecast.projectedHours).toLocaleString('fa-IR', { maximumFractionDigits: 1 }) + ' ساعت</b><small>حقوق ساعتی: ' + money(forecast.projectedHourlySalary) + '</small></div>' +
+      '<div><small>کسورات پیش‌بینی‌شده</small><b style="display:block">' + money(forecast.projectedDeductions) + '</b></div>' +
+      '<div><small>روزهای کاری باقی‌مانده</small><b style="display:block">' + num(forecast.remainingWorkDays).toLocaleString('fa-IR') + ' روز</b></div></div>' +
+      '<p style="margin-top:11px;font-size:10px;line-height:1.8;color:var(--mzn-muted,var(--txs,#64748b))">میانگین روزهای کاری با وزن‌دهی به روند ۷ روز اخیر محاسبه شده است؛ ' + (forecast.recentTrendUsed ? 'روند اخیر نیز لحاظ شده.' : 'برای تحلیل روند اخیر داده کافی وجود ندارد.') + ' مبلغ نهایی ممکن است با ثبت‌های بعدی تغییر کند.</p></div>';
     var root = el('mzn-page mzn-dashboard',
       '<div class="mzn-welcome"><div><span class="mzn-eyebrow">MIZAN · PERSONAL FINANCE</span><h2>' + greeting() + '، ' + h((Auth.getUser() && (Auth.getUser().name || Auth.getUser().username)) || 'خوش آمدی') + '</h2><p>امروز ' + h(Jalali.faDigits(Jalali.fmt(t[0], t[1], t[2]))) + ' است؛ وضعیت مالی‌ات را یک‌جا ببین.</p><p class="mzn-daily-quote">' + h(quote) + '</p></div><div class="mzn-date-chip">' + h(Jalali.MONTHS[t[1] - 1].fa + ' ' + Jalali.faDigits(t[0])) + '</div></div>' +
-      '<div class="mzn-hero-balance"><div class="mzn-hero-label">حقوق خالص این ماه</div><div class="mzn-hero-value">' + money(d.stats.netSalary) + '</div><div class="mzn-hero-foot"><span>حقوق ناخالص: ' + money(d.stats.grossSalary) + '</span><span>پورسانت: ' + money(d.stats.commission) + '</span></div><div class="mzn-orb mzn-orb-a"></div><div class="mzn-orb mzn-orb-b"></div></div>' +
+      '<div class="mzn-hero-balance"><div class="mzn-hero-label">حقوق خالص این ماه</div><div class="mzn-hero-value">' + money(d.stats.netSalary) + '</div><div class="mzn-hero-foot"><span>حقوق ناخالص: ' + money(d.stats.grossSalary) + '</span><span>پورسانت: ' + money(d.stats.commission) + '</span></div><div class="mzn-orb mzn-orb-a"></div><div class="mzn-orb mzn-orb-b"></div></div>' + forecastHtml +
       '<div class="mzn-grid">' +
       card('فروش این ماه', money(d.stats.totalSales), 'وب‌سایت و فروشگاه', Icons.bag, 'mzn-green') +
       card('هزینه‌های ثبت‌شده', money(d.stats.totalExpenses), 'هزینه‌های ماه جاری', Icons.receipt, 'mzn-olive') +
