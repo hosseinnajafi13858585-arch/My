@@ -50,9 +50,20 @@ assert.match(read('index.html'),/auth\.getSession\(\)/,'Offline entry must requi
 assert.match(read('index.html'),/beforeinstallprompt/,'Android install prompt handler missing');
 assert.match(read('index.html'),/apple-mobile-web-app-capable/,'iOS web app metadata missing');
 assert.match(read('index-1.html'),/mizan-premium-motion-v1/,'App motion layer missing');
-assert.match(read('index-1.html'),/mizan-enhancements\.js\?v=48/,'Enhancement cache version mismatch');
+assert.match(read('index-1.html'),/mizan-enhancements\.js\?v=49/,'Enhancement cache version mismatch');
 const appHtml=read('index-1.html');
 assert.ok(appHtml.includes('projectedWebsiteSales')&&appHtml.includes('projectedStoreSales'),'Separate website and in-person sales forecast fields missing');
+const forecastSection=appHtml.match(/id="salary-forecast-card"[\\s\\S]*?(?=frag.appendChild\\(ac\\))/)?.[0];
+assert.ok(forecastSection&&forecastSection.includes('forecast-metric')&&forecastSection.includes('فروش پیش‌بینی‌شده وب‌سایت')&&forecastSection.includes('فروش پیش‌بینی‌شده حضوری'),'Salary forecast must use separate bordered metric cards');
+assert.doesNotMatch(forecastSection,/کسورات|projectedDeductions/,'Salary forecast must not display deductions');
+assert.ok(appHtml.includes('function buildSettlementComparisonHtml')&&appHtml.includes('mzn-settlement-report')&&appHtml.includes('فروش حضوری')&&appHtml.includes('فروش وب‌سایت'),'Monthly settlement comparison popup is missing');
+assert.ok(ext.includes('function notificationStage(dueDate,todayDate)')&&ext.includes("stage==='day_before'?'فردا':'امروز'")&&ext.includes("'reminder:'+x.id+':'+x.due_date+':'+stage"),'Cloud reminders must notify one day before and on the due date');
+assert.ok(appHtml.includes('function localReminderStage(dueDate,todayDate)')&&appHtml.includes("stage==='day_before'?'فردا':'امروز'")&&appHtml.includes(":'+stage"),'Local reminders must notify one day before and on the due date');
+const notificationDateHelpers=ext.match(/function addGregorianDays\\(date,days\\)[\\s\\S]*?(?=function renderReminders)/)?.[0];
+assert.ok(notificationDateHelpers,'Cloud notification date helper extraction failed');
+const notificationDateTest=new Function(notificationDateHelpers+"return [notificationStage('2026-11-26','2026-11-25'),notificationStage('2026-11-25','2026-11-25'),notificationStage('2026-11-27','2026-11-25'),addGregorianDays('2026-03-01',-1)];")();
+assert.deepEqual(notificationDateTest,['day_before','due',null,'2026-02-28']);
+
 assert.ok(appHtml.includes("makeDpf('rf-d'")&&appHtml.includes('jalaliDateTimeInputToISO')&&appHtml.includes('jalaliTodayString')&&!appHtml.includes('type="datetime-local" id="rf-dt"'),'Legacy reminders must use a Jalali date picker');
 assert.ok(appHtml.includes('function markFullLeave(dateStr,reason)')&&appHtml.includes('reason:reason'),'Automatic full-day leave must require and persist its reason');
 assert.ok(read('index.html').includes('@supabase/supabase-js@2.119.2')&&appHtml.includes('@supabase/supabase-js@2.119.2')&&read('sw.js').includes('@supabase/supabase-js@2.119.2'),'Supabase browser SDK version must be pinned consistently');
