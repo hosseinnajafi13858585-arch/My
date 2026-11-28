@@ -160,7 +160,16 @@
     Modal.open({title:'ثبت کارکرد امروز',body:'<div style="text-align:center;padding:8px 4px;line-height:1.9"><div style="font-size:30px;margin-bottom:8px">⏰</div><b>برای امروز هنوز ساعت ورود و خروج ثبت نشده.</b><p style="color:var(--txs);font-size:12px;margin-top:6px">اگر امروز سر کار هستی، ساعت‌ها را ثبت کن؛ اگر مغازه نیستی، مرخصی کامل ثبت می‌شود.</p></div>',footer:'<button type="button" class="btn btn-ghost" id="mzn-att-leave">امروز مغازه نیستم</button><button type="button" class="btn btn-primary" id="mzn-att-hours">ثبت ورود و خروج</button>'});
     window.setTimeout(function(){
       var leave=document.getElementById('mzn-att-leave'),hours=document.getElementById('mzn-att-hours');
-      if(leave)leave.onclick=function(){window.__mznAttendancePromptOpen=false;Modal.close();App.markFullLeave(date);};
+      if(leave)leave.onclick=function(){
+        window.__mznAttendancePromptOpen=false;Modal.close();
+        Modal.open({title:'علت مرخصی امروز',body:'<div style="padding:8px 2px;line-height:1.9"><p style="margin:0 0 8px;color:var(--txs)">لطفاً علت اینکه امروز مغازه نیستی را بنویس تا همراه مرخصی کامل ثبت شود.</p><div class="field field-full"><label for="mzn-att-reason">علت مرخصی</label><textarea id="mzn-att-reason" rows="3" maxlength="240" placeholder="مثلاً کار شخصی، بیماری، امور ضروری..."></textarea></div></div>',footer:'<button type="button" class="btn btn-ghost" id="mzn-att-reason-cancel">انصراف</button><button type="button" class="btn btn-primary" id="mzn-att-reason-save">ثبت مرخصی</button>'});
+        window.setTimeout(function(){
+          var cancel=document.getElementById('mzn-att-reason-cancel'),save=document.getElementById('mzn-att-reason-save'),field=document.getElementById('mzn-att-reason');
+          if(cancel)cancel.onclick=function(){Modal.close();};
+          if(save)save.onclick=function(){var reason=String(field&&field.value||'').trim();if(!reason){Toast.error('لطفاً علت مرخصی را وارد کنید');if(field)field.focus();return;}if(App.markFullLeave(date,reason))Modal.close();};
+          if(field)field.focus();
+        },50);
+      };
       if(hours)hours.onclick=function(){window.__mznAttendancePromptOpen=false;Modal.close();App.openHourForm(date);};
     },40);
   }
