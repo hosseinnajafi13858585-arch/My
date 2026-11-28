@@ -67,7 +67,7 @@ assert.ok(appHtml.includes('function localReminderStage(dueDate,todayDate)')&&ap
 const notificationHelperStart=ext.indexOf('function addGregorianDays'),notificationHelperEnd=ext.indexOf('function renderReminders',notificationHelperStart),notificationDateHelpers=notificationHelperStart>=0&&notificationHelperEnd>notificationHelperStart?ext.slice(notificationHelperStart,notificationHelperEnd):'';
 assert.ok(notificationDateHelpers,'Cloud notification date helper extraction failed');
 const notificationDateTest=new Function('var window={};'+notificationDateHelpers+"return [notificationStage('2026-11-26','2026-11-25'),notificationStage('2026-11-25','2026-11-25'),notificationStage('2026-11-27','2026-11-25'),addGregorianDays('2026-03-01',-1)];")();
-assert.deepEqual(notificationDateTest,['day_before','due',null,'2026-02-28']);
+assert.deepEqual(notificationDateTest,['day_before','due','overdue',null,'2026-02-28']);
 
 assert.ok(appHtml.includes("makeDpf('rf-d'")&&appHtml.includes('jalaliDateTimeInputToISO')&&appHtml.includes('jalaliTodayString')&&!appHtml.includes('type="datetime-local" id="rf-dt"'),'Legacy reminders must use a Jalali date picker');
 assert.ok(appHtml.includes('function markFullLeave(dateStr,reason)')&&appHtml.includes('reason:reason'),'Automatic full-day leave must require and persist its reason');
