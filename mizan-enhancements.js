@@ -83,6 +83,7 @@
     var utc = Date.UTC(+date[1], +date[2] - 1, +date[3], +clock[1], +clock[2]) - 210 * 60000;
     return new Date(utc).toISOString();
   }
+  function formatJalaliReminderDateTime(value) { var date=new Date(value); return Number.isFinite(date.getTime()) ? new Intl.DateTimeFormat('fa-IR-u-ca-persian',{timeZone:'Asia/Tehran',year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(date) : '—'; }
   function formatTehranTime(value) {
     var date = new Date(value);
     return Number.isFinite(date.getTime()) ? new Intl.DateTimeFormat('fa-IR', { timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(date) : '—';
@@ -203,7 +204,7 @@
       }).join('') +
       '</div><div class="mzn-week-legend"><span><i class="mzn-dot-sale"></i>فروش</span><span><i class="mzn-dot-exp"></i>هزینه</span><strong>فروش: ' + money(week.reduce(function (a, x) { return a + x.sales; }, 0)) + '</strong></div></div>' +
       '<div class="mzn-panel"><div class="mzn-panel-head"><div><h3>یادآوری‌های نزدیک</h3><p>مواردی که نباید فراموش شوند</p></div><button class="mzn-text-btn" id="mzn-go-reminders">همه یادآورها</button></div>' +
-      (rems.length ? rems.map(function (r) { return '<div class="mzn-list-row"><span class="mzn-list-icon">' + Icons.bell + '</span><div><b>' + h(r.title) + '</b><small>' + h(r.dateTime ? new Date(r.dateTime).toLocaleString('fa-IR-u-ca-persian') : 'بدون زمان') + '</small></div></div>'; }).join('') : '<p class="mzn-muted">یادآوری فعالی نداری.</p>') +
+      (rems.length ? rems.map(function (r) { return '<div class="mzn-list-row"><span class="mzn-list-icon">' + Icons.bell + '</span><div><b>' + h(r.title) + '</b><small>' + h(r.dateTime ? formatJalaliReminderDateTime(r.dateTime) : 'بدون زمان') + '</small></div></div>'; }).join('') : '<p class="mzn-muted">یادآوری فعالی نداری.</p>') +
       '</div><div class="mzn-actions">' +
       button('mzn-go-calendar', 'تقویم مالی', Icons.calendar, 'btn btn-primary') +
       button('mzn-go-market', 'قیمت بازار', Icons.activity, 'btn btn-ghost') +
