@@ -1465,8 +1465,8 @@ var Articles=(function(){
 var Achievements=(function(){
   var N='achievements';
   var DEFS=[
-    {id:'commission_3pct',title:'رسیدن به پورسانت ۳٪',desc:'نرخ پورسانت واقعی محاسبه‌شده به ۳ درصد برسد',target:3,unit:'٪',value:function(s){return s.commissionPct;}},
-    {id:'sales_growth',title:'رشد فروش ماهانه',desc:'فروش این ماه حداقل ۵٪ بیشتر از فروش ماه قبل باشد',unit:'تومان',targetValue:function(s){return s.salesTarget;},value:function(s){return s.sales;}},
+    {id:'commission_3pct',title:'رسیدن به پورسانت ۳٪',desc:'با ثبت فروش، نرخ پورسانت واقعی محاسبه‌شده به ۳ درصد برسد',target:3,unit:'٪',value:function(s){return s.sales>0?s.commissionPct:0;}},
+    {id:'sales_growth',title:'رشد فروش ماهانه',desc:'هدف بر اساس فروش ماه قبل +۵٪ تعیین می‌شود؛ در نبود سابقه، ۵۰ میلیون تومان',unit:'تومان',targetValue:function(s){return s.salesTarget;},value:function(s){return s.sales;}},
     {id:'work_hours',title:'ساعت کاری منظم',desc:'حداقل ۱۶۰ ساعت یا ۳٪ بیشتر از ماه قبل کار ثبت شود',unit:'ساعت',targetValue:function(s){return s.hoursTarget;},value:function(s){return s.hours;}},
     {id:'attendance_90',title:'ثبت منظم ورود و خروج',desc:'ورود و خروج حداقل ۹۰٪ روزهای کاری سپری‌شده ثبت شود',target:90,unit:'٪',value:function(s){return s.attendanceRate;}},
     {id:'sales_days_12',title:'فروش مستمر',desc:'در حداقل ۱۲ روز متفاوت فروش ثبت شود',target:12,unit:'روز',value:function(s){return s.salesDays;}},
