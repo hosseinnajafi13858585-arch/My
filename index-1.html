@@ -2009,8 +2009,9 @@ var UI=(function(){
     var moneyShare=function(v,total){return Fmt.pct(total>0?v/total*100:0);};
     ac.innerHTML='<div class="analytics-card"><h4>'+Icons.barChart+'بهترین روزهای کاری</h4><div class="bar-chart">'+bars+'</div><div class="bar-labels">'+Jalali.WDS.map(function(w){return'<span>'+w+'</span>';}).join('')+'</div></div>'+
       '<div class="analytics-card" id="salary-forecast-card"><h4>'+Icons.trendUp+'پیش‌بینی حقوق این ماه</h4>'+
-      '<div class="forecast-hero"><span>حقوق خالص برآوردی تا پایان ماه</span><strong>'+Fmt.money(pred.projectedNetSalary)+' تومان</strong><small>بازه سناریو: '+Fmt.money(pred.projectedNetSalaryLow)+' تا '+Fmt.money(pred.projectedNetSalaryHigh)+' تومان</small></div>'+
+      '<div class="forecast-hero"><span>حقوق خالص برآوردی تا پایان ماه</span><strong>'+Fmt.money(pred.projectedNetSalary)+' تومان</strong></div>'+
       '<div class="forecast-metrics">'+
+      '<div class="forecast-metric"><span>بازه سناریوی حقوق خالص</span><b>'+Fmt.money(pred.projectedNetSalaryLow)+' تا '+Fmt.money(pred.projectedNetSalaryHigh)+' تومان</b></div>'+
       '<div class="forecast-metric"><span>حقوق پایه</span><b>'+Fmt.money(pred.fixedSalary)+' تومان</b></div>'+
       '<div class="forecast-metric"><span>ساعت کار پیش‌بینی‌شده</span><b>'+Fmt.hours(pred.projectedHours)+' ساعت</b></div>'+
       '<div class="forecast-metric"><span>حقوق ساعتی پیش‌بینی‌شده</span><b>'+Fmt.money(pred.projectedHourlySalary)+' تومان</b></div>'+
@@ -2904,6 +2905,6 @@ document.addEventListener('DOMContentLoaded',function(){
   App.init();
 },false);
 </script>
-<script src="./mizan-enhancements.js?v=50"></script>
+<script src="./mizan-enhancements.js?v=51"></script>
 </body>
 </html>
