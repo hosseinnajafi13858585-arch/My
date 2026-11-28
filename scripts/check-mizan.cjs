@@ -42,8 +42,8 @@ if(!entryHtml.includes('mzn-theme-christmas')||!entryHtml.includes('mzn-theme-no
 if(!ext.includes('function installSeasonalDecorations()')||!ext.includes('کریسمس مبارک')||!ext.includes('نوروز پیروز')||!ext.includes('سبزه')||!ext.includes('prefers-reduced-motion:reduce')||!ext.includes('mznTreeSway')||!ext.includes('mznBloom'))throw Error('Seasonal greetings, Haft-Seen decorations or reduced-motion support missing');
 if(!html.includes('settleMonth:settleMonth')||!html.includes('md-settle')||!html.includes('isMonthSettled')||!html.includes('localeCompare(String(b.item.date'))throw Error('Monthly settlement lock or date sorting missing');
 if(!html.includes("makeDpf('rf-d'")||!html.includes('jalaliDateTimeInputToISO')||!html.includes('jalaliTodayString')||!html.includes('function formatJalaliReminderDateTime(value)')||html.includes('type="datetime-local" id="rf-dt"'))throw Error('Legacy reminder form must use Jalali dates');
-if(!html.includes('function markFullLeave(dateStr)')||!html.includes('امروز مغازه نیستم')||!html.includes('markFullLeave:markFullLeave'))throw Error('Automatic full-day leave registration missing');
-if(!ext.includes('function promptMissingAttendance(today)')||!ext.includes('mzn-att-hours')||!ext.includes('mzn-att-leave'))throw Error('Daily attendance reminder prompt missing');
+if(!html.includes('function markFullLeave(dateStr,reason)')||!html.includes('reason:reason')||!html.includes('markFullLeave:markFullLeave'))throw Error('Automatic full-day leave registration missing');
+if(!ext.includes('function promptMissingAttendance(today)')||!ext.includes('mzn-att-hours')||!ext.includes('mzn-att-leave')||!ext.includes('mzn-att-reason')||!ext.includes('لطفاً علت مرخصی را وارد کنید'))throw Error('Daily attendance reminder prompt missing');
 if(!html.includes('brand-date{display:none!important}')||!html.includes('topbar-in{display:flex!important'))throw Error('Compact header styles missing');
 for(const icon of manifest.icons||[])if(!fs.existsSync(icon.src.replace(/^\.\//,'')))throw Error('Missing manifest icon '+icon.src);
 const shell=(sw.match(/const SHELL_FILES=\[([\s\S]*?)\];/)||[])[1];
