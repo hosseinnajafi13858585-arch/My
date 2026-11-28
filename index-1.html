@@ -247,6 +247,7 @@ a{color:var(--pri);text-decoration:none}
 .sc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
 .sc-ico{width:34px;height:34px;border-radius:8px;display:grid;place-items:center}
 .sc-ico svg{width:16px;height:16px}
+.forecast-hero{display:flex;flex-direction:column;gap:4px;padding:13px;border:1px solid var(--pri);border-radius:13px;background:var(--pris);margin-bottom:10px}.forecast-hero span{font-size:11px;color:var(--txs)}.forecast-hero strong{font-size:22px;font-weight:900;color:var(--pri)}.forecast-hero small{font-size:11px;color:var(--txs)}.forecast-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.forecast-metric{display:flex;flex-direction:column;gap:4px;min-width:0;padding:10px;border:1px solid var(--bds);border-radius:11px;background:var(--surf2)}.forecast-metric span{font-size:11px;line-height:1.55;color:var(--txs)}.forecast-metric b{font-size:13px;line-height:1.6;overflow-wrap:anywhere}.forecast-note{margin-top:9px;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--surf2);font-size:11px;line-height:1.9;color:var(--txs)}
 .sc-lbl{font-size:11px;color:var(--txs);font-weight:600}
 .sc-val{font-size:18px;font-weight:800;letter-spacing:-.3px;line-height:1.2;margin-top:2px}
 .sc-sub{font-size:11px;color:var(--txs);margin-top:2px}
@@ -2007,20 +2008,21 @@ var UI=(function(){
     var moneyShare=function(v,total){return Fmt.pct(total>0?v/total*100:0);};
     ac.innerHTML='<div class="analytics-card"><h4>'+Icons.barChart+'بهترین روزهای کاری</h4><div class="bar-chart">'+bars+'</div><div class="bar-labels">'+Jalali.WDS.map(function(w){return'<span>'+w+'</span>';}).join('')+'</div></div>'+
       '<div class="analytics-card" id="salary-forecast-card"><h4>'+Icons.trendUp+'پیش‌بینی حقوق این ماه</h4>'+
-      '<div style="padding:10px 12px;border-radius:12px;background:var(--pris);margin-bottom:9px"><div style="font-size:11px;color:var(--txs)">حقوق خالص برآوردی تا پایان ماه</div><div style="font-size:22px;font-weight:900;color:var(--pri)">'+Fmt.money(pred.projectedNetSalary)+' تومان</div>'+
-      '<div style="font-size:11px;color:var(--txs);margin-top:3px">بازه سناریو: '+Fmt.money(pred.projectedNetSalaryLow)+' تا '+Fmt.money(pred.projectedNetSalaryHigh)+' تومان</div></div>'+
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px">'+
-      '<div><span style="color:var(--txs)">حقوق پایه</span><b style="display:block">'+Fmt.money(pred.fixedSalary)+'</b></div>'+
-      '<div><span style="color:var(--txs)">ساعت کار پیش‌بینی‌شده</span><b style="display:block">'+Fmt.hours(pred.projectedHours)+' ساعت</b></div>'+
-      '<div><span style="color:var(--txs)">حقوق ساعتی</span><b style="display:block">'+Fmt.money(pred.projectedHourlySalary)+'</b></div>'+
-      '<div><span style="color:var(--txs)">پورسانت</span><b style="display:block">'+Fmt.money(pred.projectedCommission)+'</b></div>'+
-      '<div><span style="color:var(--txs)">هزینه قابل‌تسویه</span><b style="display:block">'+Fmt.money(pred.projectedExpenses)+'</b></div>'+
-      '<div><span style="color:var(--txs)">کسورات</span><b style="display:block">'+Fmt.money(pred.projectedDeductions)+'</b></div></div>'+
-      '<div style="border-top:1px solid var(--bd);margin-top:9px;padding-top:8px;font-size:11px;line-height:1.9">'+
-      '<div>درصد پورسانت از فروش: <b>'+Fmt.pct(pred.commissionPct)+'</b> · سهم پورسانت از حقوق ناخالص: <b>'+Fmt.pct(pred.commissionSharePct)+'</b></div>'+
-      '<div>سهم هزینه‌های قابل‌تسویه از ناخالص: <b>'+Fmt.pct(pred.expenseSharePct)+'</b></div>'+
-      '<div>روزهای کاری باقی‌مانده: <b>'+pred.remainingWorkDays+'</b> · روزهای کاری سپری‌شده: <b>'+pred.elapsedWorkDays+'</b></div>'+
-      '<div style="color:var(--txs);margin-top:4px">محاسبه بر پایه میانگین روزهای کاری ماه و وزن‌دهی به روند ۷ روز اخیر است؛ '+(pred.recentTrendUsed?'روند اخیر نیز لحاظ شده':'برای روند اخیر داده کافی ثبت نشده')+'. این عدد تخمین است، نه تضمین حقوق نهایی.</div></div></div>';
+      '<div class="forecast-hero"><span>حقوق خالص برآوردی تا پایان ماه</span><strong>'+Fmt.money(pred.projectedNetSalary)+' تومان</strong><small>بازه سناریو: '+Fmt.money(pred.projectedNetSalaryLow)+' تا '+Fmt.money(pred.projectedNetSalaryHigh)+' تومان</small></div>'+
+      '<div class="forecast-metrics">'+
+      '<div class="forecast-metric"><span>حقوق پایه</span><b>'+Fmt.money(pred.fixedSalary)+' تومان</b></div>'+
+      '<div class="forecast-metric"><span>ساعت کار پیش‌بینی‌شده</span><b>'+Fmt.hours(pred.projectedHours)+' ساعت</b></div>'+
+      '<div class="forecast-metric"><span>حقوق ساعتی پیش‌بینی‌شده</span><b>'+Fmt.money(pred.projectedHourlySalary)+' تومان</b></div>'+
+      '<div class="forecast-metric"><span>فروش پیش‌بینی‌شده وب‌سایت</span><b>'+Fmt.money(pred.projectedWebsiteSales)+' تومان</b></div>'+
+      '<div class="forecast-metric"><span>فروش پیش‌بینی‌شده حضوری</span><b>'+Fmt.money(pred.projectedStoreSales)+' تومان</b></div>'+
+      '<div class="forecast-metric"><span>پورسانت پیش‌بینی‌شده</span><b>'+Fmt.money(pred.projectedCommission)+' تومان</b></div>'+
+      '<div class="forecast-metric"><span>هزینه قابل‌تسویه پیش‌بینی‌شده</span><b>'+Fmt.money(pred.projectedExpenses)+' تومان</b></div>'+
+      '<div class="forecast-metric"><span>درصد پورسانت از فروش</span><b>'+Fmt.pct(pred.commissionPct)+'</b></div>'+
+      '<div class="forecast-metric"><span>سهم پورسانت از حقوق ناخالص</span><b>'+Fmt.pct(pred.commissionSharePct)+'</b></div>'+
+      '<div class="forecast-metric"><span>سهم هزینه‌ها از حقوق ناخالص</span><b>'+Fmt.pct(pred.expenseSharePct)+'</b></div>'+
+      '<div class="forecast-metric"><span>روزهای کاری سپری‌شده</span><b>'+pred.elapsedWorkDays+' روز</b></div>'+
+      '<div class="forecast-metric"><span>روزهای کاری باقی‌مانده</span><b>'+pred.remainingWorkDays+' روز</b></div></div>'+
+      '<div class="forecast-note">این تخمین بر پایه میانگین روزهای کاری ماه و وزن‌دهی به روند ۷ روز اخیر محاسبه شده است؛ '+(pred.recentTrendUsed?'روند اخیر نیز لحاظ شده':'برای روند اخیر داده کافی ثبت نشده')+'. مبلغ نهایی ممکن است تغییر کند.</div></div>';
     frag.appendChild(ac);
     return frag;
   }
@@ -2044,7 +2046,47 @@ var UI=(function(){
     }
     frag.appendChild(grid);return frag;
   }
-  function renderMonthDetail(state){
+  function buildSettlementComparisonHtml(current,previous,currentLabel,previousLabel,hasPrevious){
+    var fields=[
+      {key:'storeSales',label:'فروش حضوری',money:true},
+      {key:'websiteSales',label:'فروش وب‌سایت',money:true},
+      {key:'totalHours',label:'ساعت کاری',money:false},
+      {key:'netSalary',label:'حقوق خالص',money:true},
+      {key:'commission',label:'پورسانت',money:true},
+      {key:'totalExpenses',label:'هزینه‌ها',money:true,lowerBetter:true}
+    ],up=0,down=0,same=0,unknown=0;
+    function value(v,f){return f.money?Fmt.money(v)+' تومان':Fmt.hours(v)+' ساعت';}
+    var cards=fields.map(function(f){
+      var now=Number(current[f.key])||0,was=Number(previous&&previous[f.key])||0,delta=now-was,trend='unknown',diff='اطلاعات ماه قبل ثبت نشده';
+      if(hasPrevious){
+        if(delta===0){trend='same';same++;diff='بدون تغییر';}
+        else{
+          var better=f.lowerBetter?delta<0:delta>0;
+          trend=better?'up':'down';if(better)up++;else down++;
+          var abs=Math.abs(delta),pct=was>0?Math.abs(delta/was*100):null;
+          diff=(delta>0?'+':'−')+(f.money?Fmt.money(abs)+' تومان':Fmt.hours(abs)+' ساعت')+(pct===null?' · شروع از صفر':' · '+Fmt.pct(pct));
+        }
+      }else unknown++;
+      return '<div class="mzn-settle-metric"><span>'+f.label+'</span><b>'+value(now,f)+'</b><small>ماه قبل: '+(hasPrevious?value(was,f):'اطلاعات ثبت نشده')+'</small><em class="mzn-settle-'+trend+'">'+diff+'</em></div>';
+    }).join('');
+    var status,summary;
+    if(!hasPrevious){status='اطلاعات کافی برای مقایسه وجود ندارد';summary='ماه قبل داده‌ای برای مقایسه ثبت نشده؛ این گزارش مبنای سنجش پیشرفت ماه بعد خواهد بود.';}
+    else if(up>down){status='این ماه پیشرفت کردی 🌱';summary=up+' شاخص بهتر شده و '+down+' شاخص افت داشته است.';}
+    else if(down>up){status='این ماه کمی پسرفت داشتی؛ قابل جبرانه 💪';summary=down+' شاخص افت داشته و '+up+' شاخص بهتر شده است.';}
+    else{status='عملکردت تقریباً ثابت بوده ⚖️';summary='تعداد شاخص‌های بهتر و ضعیف‌تر برابر است؛ روی روندهای قابل بهبود تمرکز کن.';}
+    var tips=[];
+    if(!hasPrevious)tips.push('از ماه آینده ثبت منظم فروش حضوری، فروش سایت و ساعت کار کمک می‌کند مقایسه دقیق‌تری داشته باشی.');
+    else{
+      if(current.storeSales<=previous.storeSales)tips.push('برای فروش حضوری، معرفی فعال‌تر محصولات و پیشنهاد مکمل به مشتری را امتحان کن.');
+      if(current.websiteSales<=previous.websiteSales)tips.push('برای فروش سایت، صفحه محصولات، عکس‌ها و پیگیری سفارش‌های نیمه‌تمام را بررسی کن.');
+      if(current.totalHours<previous.totalHours)tips.push('اگر با برنامه کاری‌ات سازگار است، ساعت‌های حضور را منظم‌تر ثبت و مدیریت کن.');
+      if(current.commission<=previous.commission)tips.push('روی فروش محصولات با ارزش بالاتر و پله‌های پورسانت تمرکز کن.');
+      if(current.totalExpenses>previous.totalExpenses)tips.push('هزینه‌های قابل‌تسویه را دسته‌بندی کن و موارد قابل‌کنترل را کاهش بده.');
+      if(!tips.length)tips.push('روند خوبت را حفظ کن و برای ماه بعد یک هدف کمی بالاتر اما واقع‌بینانه تعیین کن.');
+    }
+    return '<div id="mzn-settlement-report"><div class="mzn-settle-intro"><strong>'+status+'</strong><span>'+summary+'</span><small>'+currentLabel+' در مقایسه با '+previousLabel+'</small></div><div class="mzn-settle-grid">'+cards+'</div><div class="mzn-settle-tips"><b>چند پیشنهاد برای ماه بعد ✨</b><ul>'+tips.map(function(t){return'<li>'+t+'</li>';}).join('')+'</ul></div></div>';
+  }
+    function renderMonthDetail(state){
     var frag=document.createDocumentFragment();
     var month=Store.loadMonth(state.year,state.mi),cfg=Store.loadSettings(),stats=Payroll.compute(month,cfg),missing=Payroll.missingDays(month,state.year,state.mi),settled=!!(month._settlement&&month._settlement.locked);
     var bc=document.createElement('div');bc.className='breadcrumb';bc.innerHTML='<a id="bc-m">ماه‌ها</a><span class="sep">/</span><span class="cur">'+Jalali.MONTHS[state.mi].fa+' '+state.year+'</span>';bc.querySelector('#bc-m').addEventListener('click',function(){App.navigate('months');});frag.appendChild(bc);
@@ -2070,7 +2112,18 @@ var UI=(function(){
     setTimeout(function(){
       var pr=document.getElementById('md-pr');if(pr)pr.addEventListener('click',function(){window.print();});
       var dl=document.getElementById('md-dl');if(dl)dl.addEventListener('click',function(){App.deleteMonthConfirm(state.year,state.mi);});
-      var settle=document.getElementById('md-settle');if(settle)settle.addEventListener('click',function(){if(!window.confirm('بعد از تسویه، همه اطلاعات این ماه قفل می‌شود و امکان افزودن، ویرایش، حذف یا تغییر حقوق وجود ندارد. حقوق خالص ثبت‌شده: '+Fmt.money(stats.netSalary)+' تومان. آیا تسویه کامل انجام شود؟'))return;if(!Store.settleMonth(state.year,state.mi)){Toast.error('تسویه انجام نشد؛ دوباره تلاش کنید');return;}Toast.success('تسویه ماه ثبت و اطلاعات قفل شد');App.openMonth(state.year,state.mi);});
+      var settle=document.getElementById('md-settle');if(settle)settle.addEventListener('click',function(){
+        if(!window.confirm('بعد از تسویه، همه اطلاعات این ماه قفل می‌شود و امکان افزودن، ویرایش، حذف یا تغییر حقوق وجود ندارد. حقوق خالص ثبت‌شده: '+Fmt.money(stats.netSalary)+' تومان. آیا تسویه کامل انجام شود؟'))return;
+        var previousYear=state.mi===0?state.year-1:state.year,previousMi=state.mi===0?11:state.mi-1,previousMonth=Store.loadMonth(previousYear,previousMi),previousStats=Payroll.compute(previousMonth,cfg);
+        var previousHasData=['hours','websiteSales','storeSales','expenses','benefits'].some(function(k){return Array.isArray(previousMonth[k])&&previousMonth[k].length>0;});
+        if(!Store.settleMonth(state.year,state.mi)){Toast.error('تسویه انجام نشد؛ دوباره تلاش کنید');return;}
+        Toast.success('تسویه ماه ثبت و اطلاعات قفل شد');App.openMonth(state.year,state.mi);
+        var currentLabel=Jalali.MONTHS[state.mi].fa+' '+state.year,previousLabel=Jalali.MONTHS[previousMi].fa+' '+previousYear;
+        setTimeout(function(){
+          Modal.open({title:'گزارش عملکرد و مقایسه ماهانه',size:'xl',body:buildSettlementComparisonHtml(stats,previousStats,currentLabel,previousLabel,previousHasData),footer:'<button class="btn btn-primary" id="mzn-settlement-close">متوجه شدم</button>'});
+          var closeBtn=document.getElementById('mzn-settlement-close');if(closeBtn)closeBtn.addEventListener('click',Modal.close);
+        },80);
+      });
       if(settled)secs.querySelectorAll('.toolbar').forEach(function(x){x.remove();});
       secs.querySelectorAll('.coll-hd').forEach(function(h){h.addEventListener('click',function(){h.closest('.collapsible').classList.toggle('closed');});});
       ['hours','websiteSales','storeSales','leaves','expenses','deductions','benefits'].forEach(function(tp){
@@ -2609,6 +2662,10 @@ var App=(function(){
       setTimeout(function(){AuthUI.show();},50);
     });
   }
+  function localReminderAddDays(date,days){var p=String(date||'').split('-').map(Number);if(p.length!==3||p.some(function(x){return!Number.isFinite(x);}))return'';var d=new Date(Date.UTC(p[0],p[1]-1,p[2]));d.setUTCDate(d.getUTCDate()+days);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0');}
+  function localReminderStage(dueDate,todayDate){if(dueDate===todayDate)return'due';if(localReminderAddDays(dueDate,-1)===todayDate)return'day_before';return null;}
+  function localTehranDate(date){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);}
+  window.MizanReminderNotificationDates={addDays:localReminderAddDays,stage:localReminderStage};
   var localReminderNotificationTimer=null;
   function startLocalReminderNotifications(){
     if(localReminderNotificationTimer)return;
@@ -2616,16 +2673,16 @@ var App=(function(){
       try{
         if(!window.Notification||Notification.permission!=='granted')return;
         if(!Auth.getUser())return;
-        var now=Date.now(),rows=Reminders.load()||[];
+        var now=Date.now(),todayDate=localTehranDate(new Date(now)),rows=Reminders.load()||[];
         rows.forEach(function(r){
           if(!r||r.completed||!r.dateTime)return;
-          var dueAt=new Date(r.dateTime).getTime(),age=now-dueAt;
-          if(!Number.isFinite(dueAt)||age<0||age>7*24*60*60*1000)return;
-          var dueDate=r.financeDueDate||new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(dueAt));
-          var key=r.financeInstallmentId?'mizan-installment-notified:'+r.financeInstallmentId+':'+dueDate:'mizan-reminder-notified:'+r.id+':'+r.dateTime;
+          var dueAt=new Date(r.dateTime).getTime();if(!Number.isFinite(dueAt))return;
+          var dueDate=r.financeDueDate||localTehranDate(new Date(dueAt)),stage=localReminderStage(dueDate,todayDate);if(!stage)return;
+          var key=r.financeInstallmentId?'mizan-installment-notified:'+r.financeInstallmentId+':'+dueDate+':'+stage:'mizan-reminder-notified:'+r.id+':'+r.dateTime+':'+stage;
           if(localStorage.getItem(key))return;
-          var title=r.financeInstallmentId?'سررسید قسط در میزان':(r.title||'یادآوری میزان');
-          var body=r.notes||'زمان یادآوری فرا رسیده است.';
+          var when=stage==='day_before'?'فردا':'امروز';
+          var title=r.financeInstallmentId?'قسط '+when+' در میزان':(r.title||'یادآوری میزان');
+          var body=(r.notes||'زمان یادآوری فرا رسیده است.')+' · موعد '+when;
           var options={body:body,tag:key,icon:'./icon.svg',data:{url:'./'}};
           if(navigator.serviceWorker&&navigator.serviceWorker.ready){
             navigator.serviceWorker.ready.then(function(reg){return reg.showNotification(title,options);}).catch(function(){try{new Notification(title,options);}catch(e){}});
@@ -2846,6 +2903,6 @@ document.addEventListener('DOMContentLoaded',function(){
   App.init();
 },false);
 </script>
-<script src="./mizan-enhancements.js?v=48"></script>
+<script src="./mizan-enhancements.js?v=49"></script>
 </body>
 </html>
