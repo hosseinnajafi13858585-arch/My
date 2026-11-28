@@ -2126,7 +2126,7 @@ var UI=(function(){
     var nowBenefits=monthBenefits(currentMonth),oldBenefits=monthBenefits(previousMonth),newBenefits=[],missingBenefits=[],changedBenefits=[];
     Object.keys(nowBenefits).forEach(function(k){if(!Object.prototype.hasOwnProperty.call(oldBenefits,k))newBenefits.push(k+' · '+Fmt.money(nowBenefits[k])+' تومان');else if(nowBenefits[k]!==oldBenefits[k])changedBenefits.push(k+' · ماه قبل '+Fmt.money(oldBenefits[k])+' تومان ← این ماه '+Fmt.money(nowBenefits[k])+' تومان');});
     Object.keys(oldBenefits).forEach(function(k){if(!Object.prototype.hasOwnProperty.call(nowBenefits,k))missingBenefits.push(k+' · '+Fmt.money(oldBenefits[k])+' تومان');});
-    var benefitHtml=!hasPrevious?'<p>برای ماه قبل مزایایی ثبت نشده تا موارد جدید مشخص شوند.</p>':
+    var benefitHtml=(!hasPrevious?'<p>اطلاعات ماه قبل موجود نیست؛ موارد فعلی در فهرست این ماه نمایش داده می‌شوند.</p>':'')+
       '<div class="mzn-benefit-diff"><div><b>این ماه داشتی، ماه قبل نداشتی</b><ul>'+(newBenefits.length?newBenefits.map(function(x){return'<li>'+escH(x)+'</li>';}).join(''):'<li>مورد جدیدی ثبت نشده</li>')+'</ul></div><div><b>ماه قبل داشتی، این ماه نداشتی</b><ul>'+(missingBenefits.length?missingBenefits.map(function(x){return'<li>'+escH(x)+'</li>';}).join(''):'<li>موردی حذف یا جاافتاده نیست</li>')+'</ul></div></div>'+(changedBenefits.length?'<div class="mzn-benefit-changed"><b>مبلغ مزایای مشترک تغییر کرده</b><ul>'+changedBenefits.map(function(x){return'<li>'+escH(x)+'</li>';}).join('')+'</ul></div>':'');
     var goalSnapshot=Achievements.snapshot(null,{year:year,mi:mi},currentMonth,cfg);
     var automatic=Achievements.getProgressForMonth(year,mi,currentMonth,cfg),goalHtml=automatic.map(function(g){return'<div class="mzn-month-goal"><div><b>'+escH(g.title)+'</b><span class="'+(g.done?'done':'pending')+'">'+(g.done?'تکمیل شد ✓':'در حال پیشرفت')+'</span></div><small>'+escH(g.desc)+'</small><div class="mzn-goal-progress"><i style="width:'+g.progress.toFixed(1)+'%"></i></div><small>'+g.currentLabel+' · '+g.progress.toFixed(0)+'٪</small></div>';}).join('');
@@ -2960,6 +2960,6 @@ document.addEventListener('DOMContentLoaded',function(){
   App.init();
 },false);
 </script>
-<script src="./mizan-enhancements.js?v=54"></script>
+<script src="./mizan-enhancements.js?v=55"></script>
 </body>
 </html>
