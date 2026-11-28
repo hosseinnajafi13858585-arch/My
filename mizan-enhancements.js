@@ -149,6 +149,21 @@
     }
     return out;
   }
+  function promptMissingAttendance(today){
+    if(!window.App||!window.Modal||window.__mznAttendancePromptOpen)return;
+    var date=Jalali.fmt(today[0],today[1],today[2]);
+    if(window.__mznAttendancePromptedDate===date||Jalali.weekday(today[0],today[1],today[2])===6)return;
+    var month=Store.loadMonth(today[0],today[1]-1),events=Payroll.dayEvents(month,date);
+    if(events.hours>0||events.fullLeave||events.hourlyLeave||events.storeClosed)return;
+    window.__mznAttendancePromptedDate=date;window.__mznAttendancePromptOpen=true;
+    Modal.open({title:'ثبت کارکرد امروز',body:'<div style="text-align:center;padding:8px 4px;line-height:1.9"><div style="font-size:30px;margin-bottom:8px">⏰</div><b>برای امروز هنوز ساعت ورود و خروج ثبت نشده.</b><p style="color:var(--txs);font-size:12px;margin-top:6px">اگر امروز سر کار هستی، ساعت‌ها را ثبت کن؛ اگر مغازه نیستی، مرخصی کامل ثبت می‌شود.</p></div>',footer:'<button type="button" class="btn btn-ghost" id="mzn-att-leave">امروز مغازه نیستم</button><button type="button" class="btn btn-primary" id="mzn-att-hours">ثبت ورود و خروج</button>'});
+    window.setTimeout(function(){
+      var leave=document.getElementById('mzn-att-leave'),hours=document.getElementById('mzn-att-hours');
+      if(leave)leave.onclick=function(){window.__mznAttendancePromptOpen=false;Modal.close();App.markFullLeave(date);};
+      if(hours)hours.onclick=function(){window.__mznAttendancePromptOpen=false;Modal.close();App.openHourForm(date);};
+    },40);
+  }
+
   function renderDashboard() {
     var d = payrollData();
     var t = d.today;
@@ -163,6 +178,8 @@
       '<div style="display:flex;flex-direction:column;gap:4px;padding:13px 15px;border-radius:14px;background:var(--mzn-soft,var(--pris,rgba(35,107,77,.09)));margin-bottom:12px"><small style="font-size:11px;color:var(--mzn-muted,var(--txs,#64748b))">حقوق خالص پیش‌بینی‌شده</small><strong style="font-size:clamp(20px,4vw,27px);font-weight:900;color:var(--mzn-primary,var(--pri,#236b4d))">' + money(forecast.projectedNetSalary) + '</strong><span style="font-size:11px;color:var(--mzn-muted,var(--txs,#64748b))">بازه منطقی: ' + money(forecast.projectedNetSalaryLow) + ' تا ' + money(forecast.projectedNetSalaryHigh) + '</span></div>' +
       '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">' +
       '<div><small>حقوق پایه</small><b style="display:block">' + money(forecast.fixedSalary) + '</b></div>' +
+      '<div><small>فروش پیش‌بینی‌شده وب‌سایت</small><b style="display:block">' + money(forecast.projectedWebsiteSales) + '</b></div>' +
+      '<div><small>فروش پیش‌بینی‌شده حضوری</small><b style="display:block">' + money(forecast.projectedStoreSales) + '</b></div>' +
       '<div><small>پورسانت پیش‌بینی‌شده</small><b style="display:block">' + money(forecast.projectedCommission) + '</b><small>نرخ از فروش: ' + sharePct(forecast.commissionPct) + ' · سهم از ناخالص: ' + sharePct(forecast.commissionSharePct) + '</small></div>' +
       '<div><small>هزینه قابل‌تسویه</small><b style="display:block">' + money(forecast.projectedExpenses) + '</b><small>سهم از ناخالص: ' + sharePct(forecast.expenseSharePct) + '</small></div>' +
       '<div><small>ساعت کار پیش‌بینی‌شده</small><b style="display:block">' + num(forecast.projectedHours).toLocaleString('fa-IR', { maximumFractionDigits: 1 }) + ' ساعت</b><small>حقوق ساعتی: ' + money(forecast.projectedHourlySalary) + '</small></div>' +
@@ -198,6 +215,7 @@
     root.querySelectorAll('[data-week-date]').forEach(function (bar) { bar.addEventListener('click', function () { App.openDayDetail(bar.dataset.weekDate); }); });
     loadFinanceOverview(root);
     var homeWeather=root.querySelector('#mzn-home-weather');if(homeWeather){var weatherPage=renderWeather(),weatherCard=weatherPage.querySelector('#mzn-weather-card');if(weatherCard)homeWeather.appendChild(weatherCard);}
+    window.setTimeout(function(){promptMissingAttendance(t);},350);
     return root;
   }
   function dailyQuote(){
