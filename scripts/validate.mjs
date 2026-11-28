@@ -50,8 +50,11 @@ assert.match(read('index.html'),/auth\.getSession\(\)/,'Offline entry must requi
 assert.match(read('index.html'),/beforeinstallprompt/,'Android install prompt handler missing');
 assert.match(read('index.html'),/apple-mobile-web-app-capable/,'iOS web app metadata missing');
 assert.match(read('index-1.html'),/mizan-premium-motion-v1/,'App motion layer missing');
-assert.match(read('index-1.html'),/mizan-enhancements\.js\?v=44/,'Enhancement cache version mismatch');
+assert.match(read('index-1.html'),/mizan-enhancements\.js\?v=45/,'Enhancement cache version mismatch');
 const appHtml=read('index-1.html');
+assert.ok(appHtml.includes('projectedWebsiteSales')&&appHtml.includes('projectedStoreSales'),'Separate website and in-person sales forecast fields missing');
+assert.ok(appHtml.includes("makeDpf('rf-d'")&&appHtml.includes('jalaliDateTimeInputToISO')&&!appHtml.includes('type="datetime-local" id="rf-dt"'),'Legacy reminders must use a Jalali date picker');
+assert.ok(appHtml.includes('function markFullLeave(dateStr)')&&appHtml.includes('امروز مغازه نیستم'),'Automatic full-day leave action missing');
 assert.ok(read('index.html').includes('@supabase/supabase-js@2.119.2')&&appHtml.includes('@supabase/supabase-js@2.119.2')&&read('sw.js').includes('@supabase/supabase-js@2.119.2'),'Supabase browser SDK version must be pinned consistently');
 assert.ok(read('index.html').includes('function mergeStartupKeys(')&&read('index.html').includes('mergeStartupKeys(remoteKeys,localKeys,baseKeys,remoteRowExists)'),'Offline startup must merge local changes against the last synced snapshot');
 assert.ok(read('index.html').includes('Object.keys(remoteKeys).length===0)remoteExists=false'),'Empty cloud snapshots must not overwrite a populated local snapshot');
