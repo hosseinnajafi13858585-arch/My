@@ -46,7 +46,7 @@ if(!html.includes('function markFullLeave(dateStr,reason)')||!html.includes('rea
 if(!html.includes('function buildSettlementComparisonHtml')||!html.includes('mzn-settlement-report')||!html.includes('فروش حضوری')||!html.includes('فروش وب‌سایت'))throw Error('Monthly settlement comparison popup missing');
 const forecastStart=html.indexOf('id="salary-forecast-card"'),forecastEnd=html.indexOf('frag.appendChild(ac)',forecastStart),forecastSection=forecastStart>=0&&forecastEnd>forecastStart?html.slice(forecastStart,forecastEnd):'';
 if(!forecastSection.includes('forecast-metric')||!forecastSection.includes('projectedWebsiteSales')||!forecastSection.includes('projectedStoreSales')||forecastSection.includes('کسورات'))throw Error('Salary forecast cards or deduction exclusion missing');
-if(!ext.includes('function notificationStage(dueDate,todayDate)')||!ext.includes("stage==='day_before'?'فردا':'امروز'")||!html.includes('function localReminderStage(dueDate,todayDate)'))throw Error('Day-before and due-date notifications missing');
+if(!ext.includes('function notificationStage(dueDate,todayDate)')||!ext.includes("stage==='day_before'?'فردا':stage==='overdue'?'عقب‌افتاده':'امروز'")||!html.includes('function localReminderStage(dueDate,todayDate)'))throw Error('Day-before and due-date notifications missing');
 
 if(!ext.includes('function promptMissingAttendance(today)')||!ext.includes('mzn-att-hours')||!ext.includes('mzn-att-leave')||!ext.includes('mzn-att-reason')||!ext.includes('لطفاً علت مرخصی را وارد کنید'))throw Error('Daily attendance reminder prompt missing');
 if(!html.includes('brand-date{display:none!important}')||!html.includes('topbar-in{display:flex!important'))throw Error('Compact header styles missing');
