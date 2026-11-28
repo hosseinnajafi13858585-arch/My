@@ -43,6 +43,11 @@ if(!ext.includes('function installSeasonalDecorations()')||!ext.includes('کری
 if(!html.includes('settleMonth:settleMonth')||!html.includes('md-settle')||!html.includes('isMonthSettled')||!html.includes('localeCompare(String(b.item.date'))throw Error('Monthly settlement lock or date sorting missing');
 if(!html.includes("makeDpf('rf-d'")||!html.includes('jalaliDateTimeInputToISO')||!html.includes('jalaliTodayString')||!html.includes('function formatJalaliReminderDateTime(value)')||html.includes('type="datetime-local" id="rf-dt"'))throw Error('Legacy reminder form must use Jalali dates');
 if(!html.includes('function markFullLeave(dateStr,reason)')||!html.includes('reason:reason')||!html.includes('markFullLeave:markFullLeave'))throw Error('Automatic full-day leave registration missing');
+if(!html.includes('function buildSettlementComparisonHtml')||!html.includes('mzn-settlement-report')||!html.includes('فروش حضوری')||!html.includes('فروش وب‌سایت'))throw Error('Monthly settlement comparison popup missing');
+const forecastSection=(html.match(/id="salary-forecast-card"[\\s\\S]*?(?=frag.appendChild\\(ac\\))/)||[])[0]||'';
+if(!forecastSection.includes('forecast-metric')||!forecastSection.includes('projectedWebsiteSales')||!forecastSection.includes('projectedStoreSales')||forecastSection.includes('کسورات'))throw Error('Salary forecast cards or deduction exclusion missing');
+if(!ext.includes('function notificationStage(dueDate,todayDate)')||!ext.includes("stage==='day_before'?'فردا':'امروز'")||!html.includes('function localReminderStage(dueDate,todayDate)'))throw Error('Day-before and due-date notifications missing');
+
 if(!ext.includes('function promptMissingAttendance(today)')||!ext.includes('mzn-att-hours')||!ext.includes('mzn-att-leave')||!ext.includes('mzn-att-reason')||!ext.includes('لطفاً علت مرخصی را وارد کنید'))throw Error('Daily attendance reminder prompt missing');
 if(!html.includes('brand-date{display:none!important}')||!html.includes('topbar-in{display:flex!important'))throw Error('Compact header styles missing');
 for(const icon of manifest.icons||[])if(!fs.existsSync(icon.src.replace(/^\.\//,'')))throw Error('Missing manifest icon '+icon.src);
