@@ -171,7 +171,7 @@
       '<p style="margin-top:11px;font-size:10px;line-height:1.8;color:var(--mzn-muted,var(--txs,#64748b))">میانگین روزهای کاری با وزن‌دهی به روند ۷ روز اخیر محاسبه شده است؛ ' + (forecast.recentTrendUsed ? 'روند اخیر نیز لحاظ شده.' : 'برای تحلیل روند اخیر داده کافی وجود ندارد.') + ' مبلغ نهایی ممکن است با ثبت‌های بعدی تغییر کند.</p></div>';
     var root = el('mzn-page mzn-dashboard',
       '<div class="mzn-welcome"><div><span class="mzn-eyebrow">MIZAN · PERSONAL FINANCE</span><h2>' + greeting() + '، ' + h((Auth.getUser() && (Auth.getUser().name || Auth.getUser().username)) || 'خوش آمدی') + '</h2><p>امروز ' + h(Jalali.faDigits(Jalali.fmt(t[0], t[1], t[2]))) + ' است؛ وضعیت مالی‌ات را یک‌جا ببین.</p><p class="mzn-daily-quote">' + h(quote) + '</p></div><div class="mzn-date-chip">' + h(Jalali.MONTHS[t[1] - 1].fa + ' ' + Jalali.faDigits(t[0])) + '</div></div>' +
-      '<div class="mzn-hero-balance"><div class="mzn-hero-label">حقوق خالص این ماه</div><div class="mzn-hero-value">' + money(d.stats.netSalary) + '</div><div class="mzn-hero-foot"><span>حقوق ناخالص: ' + money(d.stats.grossSalary) + '</span><span>پورسانت: ' + money(d.stats.commission) + '</span></div><div class="mzn-orb mzn-orb-a"></div><div class="mzn-orb mzn-orb-b"></div></div>' + forecastHtml +
+      '<div class="mzn-hero-balance"><div class="mzn-hero-label">حقوق خالص این ماه</div><div class="mzn-hero-value">' + money(d.stats.netSalary) + '</div><div class="mzn-hero-foot"><span>حقوق ناخالص: ' + money(d.stats.grossSalary) + '</span><span>پورسانت: ' + money(d.stats.commission) + '</span></div><div class="mzn-orb mzn-orb-a"></div><div class="mzn-orb mzn-orb-b"></div></div>' +
       '<div class="mzn-grid">' +
       card('فروش این ماه', money(d.stats.totalSales), 'وب‌سایت و فروشگاه', Icons.bag, 'mzn-green') +
       card('هزینه‌های ثبت‌شده', money(d.stats.totalExpenses), 'هزینه‌های ماه جاری', Icons.receipt, 'mzn-olive') +
@@ -190,7 +190,7 @@
       '</div><div class="mzn-actions">' +
       button('mzn-go-calendar', 'تقویم مالی', Icons.calendar, 'btn btn-primary') +
       button('mzn-go-market', 'قیمت بازار', Icons.activity, 'btn btn-ghost') +
-      '</div><div id="mzn-fin-overview" class="mzn-panel mzn-fin-overview"><div class="mzn-muted">در حال دریافت خلاصه تعهدات مالی...</div></div><div class="mzn-panel mzn-home-weather-wrap"><div class="mzn-panel-head"><div><h3>آب‌وهوای منطقه من</h3><p>شرایط زنده محل فعلی و پیش‌بینی ساعتی</p></div><span class="mzn-pill">LIVE</span></div><div id="mzn-home-weather"></div></div>'
+      '</div><div id="mzn-fin-overview" class="mzn-panel mzn-fin-overview"><div class="mzn-muted">در حال دریافت خلاصه تعهدات مالی...</div></div><div class="mzn-panel mzn-home-weather-wrap"><div class="mzn-panel-head"><div><h3>آب‌وهوای منطقه من</h3><p>شرایط زنده محل فعلی و پیش‌بینی ساعتی</p></div><span class="mzn-pill">LIVE</span></div><div id="mzn-home-weather"></div></div>' + forecastHtml
     );
     root.querySelector('#mzn-go-reminders').onclick = function () { App.navigate('reminders-db'); };
     root.querySelector('#mzn-go-calendar').onclick = function () { App.navigate('calendar'); };
