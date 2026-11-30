@@ -191,7 +191,7 @@
       '<div><small>فروش پیش‌بینی‌شده وب‌سایت</small><b style="display:block">' + money(forecast.projectedWebsiteSales) + '</b></div>' +
       '<div><small>فروش پیش‌بینی‌شده حضوری</small><b style="display:block">' + money(forecast.projectedStoreSales) + '</b></div>' +
       '<div><small>پورسانت پیش‌بینی‌شده</small><b style="display:block">' + money(forecast.projectedCommission) + '</b><small>نرخ از فروش: ' + sharePct(forecast.commissionPct) + ' · سهم از ناخالص: ' + sharePct(forecast.commissionSharePct) + '</small></div>' +
-      '<div><small>هزینه قابل‌تسویه</small><b style="display:block">' + money(forecast.projectedExpenses) + '</b><small>سهم از ناخالص: ' + sharePct(forecast.expenseSharePct) + '</small></div>' +
+      
       '<div><small>ساعت کار پیش‌بینی‌شده</small><b style="display:block">' + num(forecast.projectedHours).toLocaleString('fa-IR', { maximumFractionDigits: 1 }) + ' ساعت</b><small>حقوق ساعتی: ' + money(forecast.projectedHourlySalary) + '</small></div>' +
       '<div><small>کسورات پیش‌بینی‌شده</small><b style="display:block">' + money(forecast.projectedDeductions) + '</b></div>' +
       '<div><small>روزهای کاری باقی‌مانده</small><b style="display:block">' + num(forecast.remainingWorkDays).toLocaleString('fa-IR') + ' روز</b></div></div>' +
