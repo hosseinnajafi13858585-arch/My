@@ -1466,7 +1466,10 @@ var Achievements=(function(){
   var N='achievements';
   var DEFS=[
     {id:'commission_3pct',title:'رسیدن به پورسانت ۳٪',desc:'با ثبت فروش، نرخ پورسانت واقعی محاسبه‌شده به ۳ درصد برسد',target:3,unit:'٪',value:function(s){return s.sales>0?s.commissionPct:0;}},
-    {id:'sales_growth',title:'رشد فروش ماهانه',desc:'هدف بر اساس فروش ماه قبل +۵٪ تعیین می‌شود؛ در نبود سابقه، ۵۰ میلیون تومان',unit:'تومان',targetValue:function(s){return s.salesTarget;},value:function(s){return s.sales;}},
+    {id:'sales_growth',title:'رشد فروش ماهانه',desc:'هدف بر اساس فروش کل ماه قبل +۵٪ تعیین می‌شود؛ در نبود سابقه، ۵۰ میلیون تومان',unit:'تومان',targetValue:function(s){return s.salesTarget;},value:function(s){return s.sales;}},
+    {id:'store_sales_growth',title:'رشد فروش فروشگاه',desc:'حداقل ۵٪ رشد نسبت به فروش فروشگاه در ماه قبل؛ در نبود سابقه هدف فعال نمی‌شود',unit:'تومان',targetValue:function(s){return s.storeSalesTarget;},value:function(s){return s.storeSales;}},
+    {id:'sales_hour_productivity',title:'افزایش بهره‌وری فروش به‌ازای هر ساعت',desc:'رشد حداقل ۵٪ فروش به‌ازای هر ساعت کار نسبت به ماه قبل؛ بدون داده کافی هدف فعال نمی‌شود',unit:'تومان/ساعت',targetValue:function(s){return s.salesPerHourTarget;},value:function(s){return s.salesPerHour;}},
+    {id:'commission_growth',title:'رشد مبلغ پورسانت',desc:'حداقل ۵٪ افزایش مبلغ پورسانت نسبت به ماه قبل؛ در نبود سابقه هدف فعال نمی‌شود',unit:'تومان',targetValue:function(s){return s.commissionTarget;},value:function(s){return s.commission;}},
     {id:'work_hours',title:'ساعت کاری منظم',desc:'حداقل ۱۶۰ ساعت یا ۳٪ بیشتر از ماه قبل کار ثبت شود',unit:'ساعت',targetValue:function(s){return s.hoursTarget;},value:function(s){return s.hours;}},
     {id:'attendance_90',title:'ثبت منظم ورود و خروج',desc:'ورود و خروج حداقل ۹۰٪ روزهای کاری سپری‌شده ثبت شود',target:90,unit:'٪',value:function(s){return s.attendanceRate;}},
     {id:'sales_days_12',title:'فروش مستمر',desc:'در حداقل ۱۲ روز متفاوت فروش ثبت شود',target:12,unit:'روز',value:function(s){return s.salesDays;}},
@@ -1493,16 +1496,21 @@ var Achievements=(function(){
     var previousYear=mi===0?year-1:year,previousMi=mi===0?11:mi-1,previousStats=Payroll.compute(Store.loadMonth(previousYear,previousMi,u),cfg);
     var salesTarget=previousStats.totalSales>0?previousStats.totalSales*1.05:50000000;
     var hoursTarget=previousStats.totalHours>0?Math.max(160,previousStats.totalHours*1.03):160;
-    return Object.assign({},stats,{rows:[{year:year,mi:mi,stats:stats,data:data}],sales:stats.totalSales,hours:stats.totalHours,commission:stats.commission,workDays:stats.workDays,expenses:stats.totalExpenses,netSalary:stats.netSalary,commissionPct:stats.commissionPct,salesDays:salesDays,attendanceRate:attendanceRate,expectedDays:expectedDays,websiteSharePct:stats.totalSales>0?stats.websiteSales/stats.totalSales*100:0,salesTarget:salesTarget,hoursTarget:hoursTarget,monthKey:monthKey(year,mi),noMissing:expectedDays>0&&attendanceRate>=100});
+    var storeSalesTarget=previousStats.storeSales>0?previousStats.storeSales*1.05:0;
+    var previousSalesPerHour=previousStats.totalHours>0&&previousStats.totalSales>0?previousStats.totalSales/previousStats.totalHours:0;
+    var salesPerHour=stats.totalHours>0?stats.totalSales/stats.totalHours:0;
+    var salesPerHourTarget=previousSalesPerHour>0?previousSalesPerHour*1.05:0;
+    var commissionTarget=previousStats.commission>0?previousStats.commission*1.05:0;
+    return Object.assign({},stats,{rows:[{year:year,mi:mi,stats:stats,data:data}],sales:stats.totalSales,hours:stats.totalHours,commission:stats.commission,workDays:stats.workDays,expenses:stats.totalExpenses,netSalary:stats.netSalary,commissionPct:stats.commissionPct,salesDays:salesDays,attendanceRate:attendanceRate,expectedDays:expectedDays,websiteSharePct:stats.totalSales>0?stats.websiteSales/stats.totalSales*100:0,salesTarget:salesTarget,hoursTarget:hoursTarget,storeSalesTarget:storeSalesTarget,salesPerHour:salesPerHour,salesPerHourTarget:salesPerHourTarget,commissionTarget:commissionTarget,monthKey:monthKey(year,mi),noMissing:expectedDays>0&&attendanceRate>=100});
   }
   function key(u,m){return Store.auxKey(N+'-'+(m||monthInfo().key),u);}
   function getUnlocked(u,m){return LS.getJ(key(u,m),[]);}
   function progressRows(s,unlocked){
     unlocked=unlocked||[];
     return DEFS.map(function(d){
-      var v=Math.max(0,Number(d.value(s))||0),target=Number(d.targetValue?d.targetValue(s):d.target)||0,p=target>0?Math.min(100,Math.max(0,v/target*100)):0,done=target>0&&v>=target;
+      var v=Math.max(0,Number(d.value(s))||0),target=Number(d.targetValue?d.targetValue(s):d.target)||0,available=target>0,p=available?Math.min(100,Math.max(0,v/target*100)):0,done=available&&v>=target;
       var fmt=function(n){return d.unit==='تومان'?Math.round(n).toLocaleString('fa-IR'):Number(n).toLocaleString('fa-IR',{maximumFractionDigits:1});};
-      return Object.assign({},d,{target:target,unlocked:done||unlocked.indexOf(d.id)>=0,progress:p,currentLabel:fmt(v)+' / '+fmt(target)+' '+d.unit,actualValue:v,done:done});
+      return Object.assign({},d,{target:target,available:available,unlocked:done||unlocked.indexOf(d.id)>=0,progress:p,currentLabel:available?fmt(v)+' / '+fmt(target)+' '+d.unit:'برای تعیین هدف، اطلاعات ماه قبل کافی نیست',actualValue:v,done:done});
     });
   }
   function checkAll(u){
@@ -2129,7 +2137,7 @@ var UI=(function(){
     var benefitHtml=(!hasPrevious?'<p>اطلاعات ماه قبل موجود نیست؛ موارد فعلی در فهرست این ماه نمایش داده می‌شوند.</p>':'')+
       '<div class="mzn-benefit-diff"><div><b>این ماه داشتی، ماه قبل نداشتی</b><ul>'+(newBenefits.length?newBenefits.map(function(x){return'<li>'+escH(x)+'</li>';}).join(''):'<li>مورد جدیدی ثبت نشده</li>')+'</ul></div><div><b>ماه قبل داشتی، این ماه نداشتی</b><ul>'+(missingBenefits.length?missingBenefits.map(function(x){return'<li>'+escH(x)+'</li>';}).join(''):'<li>موردی حذف یا جاافتاده نیست</li>')+'</ul></div></div>'+(changedBenefits.length?'<div class="mzn-benefit-changed"><b>مبلغ مزایای مشترک تغییر کرده</b><ul>'+changedBenefits.map(function(x){return'<li>'+escH(x)+'</li>';}).join('')+'</ul></div>':'');
     var goalSnapshot=Achievements.snapshot(null,{year:year,mi:mi},currentMonth,cfg);
-    var automatic=Achievements.getProgressForMonth(year,mi,currentMonth,cfg),goalHtml=automatic.map(function(g){return'<div class="mzn-month-goal"><div><b>'+escH(g.title)+'</b><span class="'+(g.done?'done':'pending')+'">'+(g.done?'تکمیل شد ✓':'در حال پیشرفت')+'</span></div><small>'+escH(g.desc)+'</small><div class="mzn-goal-progress"><i style="width:'+g.progress.toFixed(1)+'%"></i></div><small>'+g.currentLabel+' · '+g.progress.toFixed(0)+'٪</small></div>';}).join('');
+    var automatic=Achievements.getProgressForMonth(year,mi,currentMonth,cfg),goalHtml=automatic.map(function(g){return'<div class="mzn-month-goal"><div><b>'+escH(g.title)+'</b><span class="'+(g.done?'done':'pending')+'">'+(g.done?'تکمیل شد ✓':'در حال پیشرفت')+'</span></div><small>'+escH(g.desc)+'</small><div class="mzn-goal-progress"><i style="width:'+g.progress.toFixed(1)+'%"></i></div>(g.available===false?'<small>'+escH(g.currentLabel)+'</small>':'<small>'+g.currentLabel+' · '+g.progress.toFixed(0)+'٪</small>')+'</div>';}).join('');
     function monthOrdinal(date){var p=Jalali.parse(date);return p?p[0]*12+p[1]:null;}
     var monthNo=Number(year)*12+Number(mi)+1;
     var custom=(Goals.load()||[]).filter(function(g){var start=monthOrdinal(g.startDate),end=monthOrdinal(g.endDate);return(start===null||start<=monthNo)&&(end===null||end>=monthNo);});
@@ -2960,6 +2968,6 @@ document.addEventListener('DOMContentLoaded',function(){
   App.init();
 },false);
 </script>
-<script src="./mizan-enhancements.js?v=57"></script>
+<script src="./mizan-enhancements.js?v=58"></script>
 </body>
 </html>
