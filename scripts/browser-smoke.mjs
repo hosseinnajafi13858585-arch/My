@@ -269,16 +269,26 @@ try{
   await appFrame.locator('#app').evaluate(()=>window.App.navigate('achievements'));
   await appFrame.locator('#app').evaluate(()=>new Promise(resolve=>setTimeout(resolve,80)));
   const monthlyGoalsSmoke=await appFrame.locator('#app').evaluate(()=>{
-    const m=Achievements.monthInfo(),data=Store.blank(),d1=Jalali.fmt(m.year,m.month,1),d2=Jalali.fmt(m.year,m.month,2);
-    data.commissionPct=3;
-    data.hours=[{date:d1,hours:8,startTime:'09:00',endTime:'17:00'}];
-    data.websiteSales=[{date:d1,amount:10000000}];
-    data.storeSales=[{date:d2,amount:20000000}];
-    const stats=Payroll.compute(data,Store.loadSettings()),goals=Achievements.getProgressForMonth(m.year,m.mi,data,Store.loadSettings());
-    return{month:m,stats:{sales:stats.totalSales,commissionPct:stats.commissionPct},goals:goals.map(g=>({id:g.id,progress:g.progress,done:g.done})),snapshot:Achievements.snapshot(null,m,data,Store.loadSettings())};
+    const m=Achievements.monthInfo(),data=Store.blank(),d1=Jalali.fmt(m.year,m.month,1),d2=Jalali.fmt(m.year,m.month,2),previousYear=m.month===1?m.year-1:m.year,previousMonth=(m.month+10)%12,previous=Store.blank(),originalLoadMonth=Store.loadMonth;
+    previous.commissionPct=3;
+    previous.hours=[{date:Jalali.fmt(previousYear,previousMonth+1,1),hours:10,startTime:'09:00',endTime:'19:00'}];
+    previous.websiteSales=[{date:Jalali.fmt(previousYear,previousMonth+1,1),amount:10000000}];
+    previous.storeSales=[{date:Jalali.fmt(previousYear,previousMonth+1,1),amount:10000000}];
+    Store.loadMonth=function(y,mi,u){return Number(y)===previousYear&&Number(mi)===previousMonth?previous:originalLoadMonth.call(Store,y,mi,u);};
+    try{
+      data.commissionPct=3;
+      data.hours=[{date:d1,hours:8,startTime:'09:00',endTime:'17:00'}];
+      data.websiteSales=[{date:d1,amount:10000000}];
+      data.storeSales=[{date:d2,amount:20000000}];
+      const stats=Payroll.compute(data,Store.loadSettings()),goals=Achievements.getProgressForMonth(m.year,m.mi,data,Store.loadSettings());
+      Store.loadMonth=function(y,mi,u){return Number(y)===previousYear&&Number(mi)===previousMonth?Store.blank():originalLoadMonth.call(Store,y,mi,u);};
+      const unavailable=Achievements.getProgressForMonth(m.year,m.mi,data,Store.loadSettings()).filter(g=>['store_sales_growth','sales_hour_productivity','commission_growth'].includes(g.id)).every(g=>g.available===false&&g.target===0);
+      return{month:m,stats:{sales:stats.totalSales,commissionPct:stats.commissionPct},goals:goals.map(g=>({id:g.id,progress:g.progress,done:g.done,target:g.target,available:g.available})),snapshot:Achievements.snapshot(null,m,data,Store.loadSettings()),unavailableWithoutBaseline:unavailable};
+    }finally{Store.loadMonth=originalLoadMonth;}
   });
   const monthlyGoalText=await appFrame.locator('#page-content').innerText();
-  if(monthlyGoalsSmoke.goals.length!==6||!monthlyGoalsSmoke.goals.some(g=>g.id==='commission_3pct'&&g.done)||monthlyGoalsSmoke.goals.some(g=>g.id==='expense_control')||monthlyGoalsSmoke.snapshot.sales!==30000000||!monthlyGoalText.includes('رسیدن به پورسانت ۳٪')||!monthlyGoalText.includes('ثبت منظم ورود و خروج')||monthlyGoalText.includes('مدیریت هزینه'))throw new Error('Live monthly goals are not calculated/rendered from current month sales and attendance data: '+JSON.stringify(monthlyGoalsSmoke));
+  const goalById=Object.fromEntries(monthlyGoalsSmoke.goals.map(g=>[g.id,g]));
+  if(monthlyGoalsSmoke.goals.length!==9||!goalById.commission_3pct?.done||!goalById.store_sales_growth?.done||goalById.store_sales_growth.target!==10500000||!goalById.sales_hour_productivity?.done||goalById.sales_hour_productivity.target!==2100000||!goalById.commission_growth?.done||goalById.commission_growth.target!==630000||!monthlyGoalsSmoke.unavailableWithoutBaseline||monthlyGoalsSmoke.snapshot.sales!==30000000||!monthlyGoalText.includes('رسیدن به پورسانت ۳٪')||!monthlyGoalText.includes('ثبت منظم ورود و خروج')||!monthlyGoalText.includes('رشد فروش فروشگاه')||!monthlyGoalText.includes('افزایش بهره‌وری فروش به‌ازای هر ساعت')||!monthlyGoalText.includes('رشد مبلغ پورسانت')||monthlyGoalText.includes('مدیریت هزینه'))throw new Error('Automatic monthly goals are not calculated from prior-month baselines or safely disabled without baseline data: '+JSON.stringify(monthlyGoalsSmoke));
 
   await appFrame.locator('#add-goal').click();
   await appFrame.locator('#app').evaluate(()=>new Promise(resolve=>setTimeout(resolve,80)));
