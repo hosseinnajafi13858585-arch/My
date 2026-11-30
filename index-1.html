@@ -1391,33 +1391,33 @@ var Analytics=(function(){
     (month.leaves||[]).forEach(function(l){if(l.type==='full'||l.type==='store_closed')closed[String(l.date)]=true;});
     function dayOf(value){var p=Jalali.parse(value);return p&&p[0]===y&&p[1]===mi+1?p[2]:0;}
     function markFuture(rows){(rows||[]).forEach(function(r){var d=dayOf(r.date);if(d>cutoff)futureRecorded[d]=true;});}
-    markFuture(month.hours);markFuture(month.websiteSales);markFuture(month.storeSales);markFuture(month.expenses);markFuture(month.deductions);markFuture(month.benefits);
+    markFuture(month.hours);markFuture(month.websiteSales);markFuture(month.storeSales);markFuture(month.deductions);markFuture(month.benefits);
     for(var d=1;d<=dim;d++){
       var ds=Jalali.fmt(y,mi+1,d);
       if(Jalali.weekday(y,mi+1,d)===6||closed[ds])continue;
-      if(d<=cutoff){elapsed.push(d);daily[d]={hours:0,sales:0,websiteSales:0,storeSales:0,expenses:0,deductions:0,benefits:0};}
+      if(d<=cutoff){elapsed.push(d);daily[d]={hours:0,sales:0,websiteSales:0,storeSales:0,deductions:0,benefits:0};}
       else if(!futureRecorded[d])remaining.push(d);
     }
     function collect(rows,key,field){
       (rows||[]).forEach(function(r){var day=dayOf(r.date);if(day&&day<=cutoff&&daily[day])daily[day][key]+=Number(r[field])||0;});
     }
-    collect(month.hours,'hours','hours');collect(month.websiteSales,'sales','amount');collect(month.storeSales,'sales','amount');collect(month.websiteSales,'websiteSales','amount');collect(month.storeSales,'storeSales','amount');collect(month.expenses,'expenses','amount');collect(month.deductions,'deductions','amount');collect(month.benefits,'benefits','amount');
+    collect(month.hours,'hours','hours');collect(month.websiteSales,'sales','amount');collect(month.storeSales,'sales','amount');collect(month.websiteSales,'websiteSales','amount');collect(month.storeSales,'storeSales','amount');collect(month.deductions,'deductions','amount');collect(month.benefits,'benefits','amount');
     var recentDays=elapsed.slice(-7);
     function pace(key){
       var all=elapsed.reduce(function(a,day){return a+daily[day][key];},0),recent=recentDays.reduce(function(a,day){return a+daily[day][key];},0),wholeRate=elapsed.length?all/elapsed.length:0,recentRate=recentDays.length?recent/recentDays.length:wholeRate,useRecent=recentDays.length>=3,base=useRecent?wholeRate*.65+recentRate*.35:wholeRate;
       return{base:base,low:useRecent?Math.min(wholeRate,recentRate)*.9:wholeRate*.8,high:useRecent?Math.max(wholeRate,recentRate)*1.1:wholeRate*1.2};
     }
-    var rates={hours:pace('hours'),sales:pace('sales'),websiteSales:pace('websiteSales'),storeSales:pace('storeSales'),expenses:pace('expenses'),deductions:pace('deductions'),benefits:pace('benefits')};
+    var rates={hours:pace('hours'),sales:pace('sales'),websiteSales:pace('websiteSales'),storeSales:pace('storeSales'),deductions:pace('deductions'),benefits:pace('benefits')};
     function scenario(kind){
-      var hours=s.totalHours+rates.hours[kind]*remaining.length,websiteSales=s.websiteSales+rates.websiteSales[kind]*remaining.length,storeSales=s.storeSales+rates.storeSales[kind]*remaining.length,sales=websiteSales+storeSales,expenses=s.totalExpenses+rates.expenses[kind]*remaining.length,deductions=s.totalDeductions+rates.deductions[kind]*remaining.length,benefits=s.totalBenefits+rates.benefits[kind]*remaining.length;
-      var pct=month.commissionPct!=null?Number(month.commissionPct):CommissionTiers.getCommissionPct(sales,cfg.commissionTiers||[]),commission=sales*pct/100,hourlySalary=hours*s.hourlyRate,gross=s.fixedSalary+commission+hourlySalary+benefits+expenses,net=gross-deductions;
-      return{hours:hours,sales:sales,websiteSales:websiteSales,storeSales:storeSales,expenses:expenses,deductions:deductions,benefits:benefits,commissionPct:pct,commission:commission,hourlySalary:hourlySalary,grossSalary:gross,netSalary:net};
+      var hours=s.totalHours+rates.hours[kind]*remaining.length,websiteSales=s.websiteSales+rates.websiteSales[kind]*remaining.length,storeSales=s.storeSales+rates.storeSales[kind]*remaining.length,sales=websiteSales+storeSales,deductions=s.totalDeductions+rates.deductions[kind]*remaining.length,benefits=s.totalBenefits+rates.benefits[kind]*remaining.length;
+      var pct=month.commissionPct!=null?Number(month.commissionPct):CommissionTiers.getCommissionPct(sales,cfg.commissionTiers||[]),commission=sales*pct/100,hourlySalary=hours*s.hourlyRate,gross=s.fixedSalary+commission+hourlySalary+benefits,net=gross-deductions;
+      return{hours:hours,sales:sales,websiteSales:websiteSales,storeSales:storeSales,deductions:deductions,benefits:benefits,commissionPct:pct,commission:commission,hourlySalary:hourlySalary,grossSalary:gross,netSalary:net};
     }
     var base=scenario('base'),low=scenario('low'),high=scenario('high'),workedDates={};
     (month.hours||[]).forEach(function(h){if(dayOf(h.date)&&Number(h.hours)>0)workedDates[h.date]=true;});
     var actualWorked=Object.keys(workedDates).length,attendance=elapsed.length?Math.min(1,actualWorked/elapsed.length):0,projectedWorkDays=actualWorked+attendance*remaining.length;
     function share(value,total){return total>0?value/total*100:0;}
-    return{projectedHours:base.hours,projectedSales:base.sales,projectedWebsiteSales:base.websiteSales,projectedStoreSales:base.storeSales,projectedExpenses:base.expenses,projectedDeductions:base.deductions,projectedBenefits:base.benefits,projectedCommission:base.commission,projectedHourlySalary:base.hourlySalary,projectedGrossSalary:base.grossSalary,projectedNetSalary:base.netSalary,projectedNetSalaryLow:Math.min(low.netSalary,base.netSalary,high.netSalary),projectedNetSalaryHigh:Math.max(low.netSalary,base.netSalary,high.netSalary),commissionPct:base.commissionPct,commissionSharePct:share(base.commission,base.grossSalary),expenseSharePct:share(base.expenses,base.grossSalary),hourlySharePct:share(base.hourlySalary,base.grossSalary),fixedSharePct:share(s.fixedSalary,base.grossSalary),fixedSalary:s.fixedSalary,hourlyRate:s.hourlyRate,remainingWorkDays:remaining.length,elapsedWorkDays:elapsed.length,projectedWorkDays:projectedWorkDays,recentTrendUsed:recentDays.length>=3,coveragePct:dim?Math.round(cutoff/dim*100):0,settled:!!(month._settlement&&month._settlement.locked)};
+    return{projectedHours:base.hours,projectedSales:base.sales,projectedWebsiteSales:base.websiteSales,projectedStoreSales:base.storeSales,projectedDeductions:base.deductions,projectedBenefits:base.benefits,projectedCommission:base.commission,projectedHourlySalary:base.hourlySalary,projectedGrossSalary:base.grossSalary,projectedNetSalary:base.netSalary,projectedNetSalaryLow:Math.min(low.netSalary,base.netSalary,high.netSalary),projectedNetSalaryHigh:Math.max(low.netSalary,base.netSalary,high.netSalary),commissionPct:base.commissionPct,commissionSharePct:share(base.commission,base.grossSalary),hourlySharePct:share(base.hourlySalary,base.grossSalary),fixedSharePct:share(s.fixedSalary,base.grossSalary),fixedSalary:s.fixedSalary,hourlyRate:s.hourlyRate,remainingWorkDays:remaining.length,elapsedWorkDays:elapsed.length,projectedWorkDays:projectedWorkDays,recentTrendUsed:recentDays.length>=3,coveragePct:dim?Math.round(cutoff/dim*100):0,settled:!!(month._settlement&&month._settlement.locked)};
   }
   return{bestDayAnalysis:bestDayAnalysis,predict:predict};
 })();
@@ -2056,10 +2056,10 @@ var UI=(function(){
       '<div class="forecast-metric"><span>فروش پیش‌بینی‌شده وب‌سایت</span><b>'+Fmt.money(pred.projectedWebsiteSales)+' تومان</b></div>'+
       '<div class="forecast-metric"><span>فروش پیش‌بینی‌شده حضوری</span><b>'+Fmt.money(pred.projectedStoreSales)+' تومان</b></div>'+
       '<div class="forecast-metric"><span>پورسانت پیش‌بینی‌شده</span><b>'+Fmt.money(pred.projectedCommission)+' تومان</b></div>'+
-      '<div class="forecast-metric"><span>هزینه قابل‌تسویه پیش‌بینی‌شده</span><b>'+Fmt.money(pred.projectedExpenses)+' تومان</b></div>'+
+      
       '<div class="forecast-metric"><span>درصد پورسانت از فروش</span><b>'+Fmt.pct(pred.commissionPct)+'</b></div>'+
       '<div class="forecast-metric"><span>سهم پورسانت از حقوق ناخالص</span><b>'+Fmt.pct(pred.commissionSharePct)+'</b></div>'+
-      '<div class="forecast-metric"><span>سهم هزینه‌ها از حقوق ناخالص</span><b>'+Fmt.pct(pred.expenseSharePct)+'</b></div>'+
+      
       '<div class="forecast-metric"><span>روزهای کاری سپری‌شده</span><b>'+pred.elapsedWorkDays+' روز</b></div>'+
       '<div class="forecast-metric"><span>روزهای کاری باقی‌مانده</span><b>'+pred.remainingWorkDays+' روز</b></div></div>'+
       '<div class="forecast-note">این تخمین بر پایه میانگین روزهای کاری ماه و وزن‌دهی به روند ۷ روز اخیر محاسبه شده است؛ '+(pred.recentTrendUsed?'روند اخیر نیز لحاظ شده':'برای روند اخیر داده کافی ثبت نشده')+'. مبلغ نهایی ممکن است تغییر کند.</div></div>';
@@ -2960,6 +2960,6 @@ document.addEventListener('DOMContentLoaded',function(){
   App.init();
 },false);
 </script>
-<script src="./mizan-enhancements.js?v=56"></script>
+<script src="./mizan-enhancements.js?v=57"></script>
 </body>
 </html>
