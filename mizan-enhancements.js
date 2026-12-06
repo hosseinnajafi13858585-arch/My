@@ -184,18 +184,18 @@
     var forecast = Analytics.predict(d.month, t[2], t[0], t[1] - 1, d.cfg);
     function sharePct(v) { return num(v).toLocaleString('fa-IR', { maximumFractionDigits: 1 }) + '٪'; }
     var forecastHtml = '<div class="mzn-panel" id="mzn-salary-forecast" style="border:1px solid var(--mzn-border,var(--bd,rgba(0,0,0,.1)));background:var(--mzn-surface,var(--surf,rgba(255,255,255,.8)))">' +
-      '<div class="mzn-panel-head"><div><h3>پیش‌بینی حقوق این ماه</h3><p>برآورد تا پایان ماه بر اساس روزهای کاری و روند ثبت‌ها</p></div><span class="mzn-pill">تخمینی</span></div>' +
-      '<div style="display:flex;flex-direction:column;gap:4px;padding:13px 15px;border-radius:14px;background:var(--mzn-soft,var(--pris,rgba(35,107,77,.09)));margin-bottom:12px"><small style="font-size:11px;color:var(--mzn-muted,var(--txs,#64748b))">حقوق خالص پیش‌بینی‌شده</small><strong style="font-size:clamp(20px,4vw,27px);font-weight:900;color:var(--mzn-primary,var(--pri,#236b4d))">' + money(forecast.projectedNetSalary) + '</strong><span style="font-size:11px;color:var(--mzn-muted,var(--txs,#64748b))">بازه منطقی: ' + money(forecast.projectedNetSalaryLow) + ' تا ' + money(forecast.projectedNetSalaryHigh) + '</span></div>' +
+      '<div class="mzn-panel-head"><div><h3>پیش‌بینی حقوق این ماه</h3><p>برآورد تا پایان ماه بر اساس ثبت‌ها؛ بدون کسر کسورات و با امکان کار در روزهای تعطیل</p></div><span class="mzn-pill">تخمینی</span></div>' +
+      '<div style="display:flex;flex-direction:column;gap:4px;padding:13px 15px;border-radius:14px;background:var(--mzn-soft,var(--pris,rgba(35,107,77,.09)));margin-bottom:12px"><small style="font-size:11px;color:var(--mzn-muted,var(--txs,#64748b))">حقوق پیش‌بینی‌شده بدون کسورات</small><strong style="font-size:clamp(20px,4vw,27px);font-weight:900;color:var(--mzn-primary,var(--pri,#236b4d))">' + money(forecast.projectedSalary) + '</strong><span style="font-size:11px;color:var(--mzn-muted,var(--txs,#64748b))">بازه تخمینی: ' + money(forecast.projectedSalaryLow) + ' تا ' + money(forecast.projectedSalaryHigh) + '</span></div>' +
       '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px">' +
       '<div><small>حقوق پایه</small><b style="display:block">' + money(forecast.fixedSalary) + '</b></div>' +
       '<div><small>فروش پیش‌بینی‌شده وب‌سایت</small><b style="display:block">' + money(forecast.projectedWebsiteSales) + '</b></div>' +
       '<div><small>فروش پیش‌بینی‌شده حضوری</small><b style="display:block">' + money(forecast.projectedStoreSales) + '</b></div>' +
-      '<div><small>پورسانت پیش‌بینی‌شده</small><b style="display:block">' + money(forecast.projectedCommission) + '</b><small>نرخ از فروش: ' + sharePct(forecast.commissionPct) + ' · سهم از ناخالص: ' + sharePct(forecast.commissionSharePct) + '</small></div>' +
+      '<div><small>پورسانت پیش‌بینی‌شده</small><b style="display:block">' + money(forecast.projectedCommission) + '</b><small>نرخ از فروش: ' + sharePct(forecast.commissionPct) + ' · سهم از حقوق پیش‌بینی‌شده: ' + sharePct(forecast.commissionSharePct) + '</small></div>' +
       
       '<div><small>ساعت کار پیش‌بینی‌شده</small><b style="display:block">' + num(forecast.projectedHours).toLocaleString('fa-IR', { maximumFractionDigits: 1 }) + ' ساعت</b><small>حقوق ساعتی: ' + money(forecast.projectedHourlySalary) + '</small></div>' +
-      '<div><small>کسورات پیش‌بینی‌شده</small><b style="display:block">' + money(forecast.projectedDeductions) + '</b></div>' +
+      '' +
       '<div><small>روزهای کاری باقی‌مانده</small><b style="display:block">' + num(forecast.remainingWorkDays).toLocaleString('fa-IR') + ' روز</b></div></div>' +
-      '<p style="margin-top:11px;font-size:10px;line-height:1.8;color:var(--mzn-muted,var(--txs,#64748b))">میانگین روزهای کاری با وزن‌دهی به روند ۷ روز اخیر محاسبه شده است؛ ' + (forecast.recentTrendUsed ? 'روند اخیر نیز لحاظ شده.' : 'برای تحلیل روند اخیر داده کافی وجود ندارد.') + ' مبلغ نهایی ممکن است با ثبت‌های بعدی تغییر کند.</p></div>';
+      '<p style="margin-top:11px;font-size:10px;line-height:1.8;color:var(--mzn-muted,var(--txs,#64748b))">میانگین تمام روزهای تقویمی با وزن‌دهی به روند ۷ روز اخیر محاسبه شده است؛ ' + (forecast.recentTrendUsed ? 'روند اخیر نیز لحاظ شده.' : 'برای تحلیل روند اخیر داده کافی وجود ندارد.') + ' مبلغ نهایی ممکن است با ثبت‌های بعدی تغییر کند.</p></div>';
     var root = el('mzn-page mzn-dashboard',
       '<div class="mzn-welcome"><div><span class="mzn-eyebrow">MIZAN · PERSONAL FINANCE</span><h2>' + greeting() + '، ' + h((Auth.getUser() && (Auth.getUser().name || Auth.getUser().username)) || 'خوش آمدی') + '</h2><p>امروز ' + h(Jalali.faDigits(Jalali.fmt(t[0], t[1], t[2]))) + ' است؛ وضعیت مالی‌ات را یک‌جا ببین.</p><p class="mzn-daily-quote">' + h(quote) + '</p></div><div class="mzn-date-chip">' + h(Jalali.MONTHS[t[1] - 1].fa + ' ' + Jalali.faDigits(t[0])) + '</div></div>' +
       '<div class="mzn-hero-balance"><div class="mzn-hero-label">حقوق خالص این ماه</div><div class="mzn-hero-value">' + money(d.stats.netSalary) + '</div><div class="mzn-hero-foot"><span>حقوق ناخالص: ' + money(d.stats.grossSalary) + '</span><span>پورسانت: ' + money(d.stats.commission) + '</span></div><div class="mzn-orb mzn-orb-a"></div><div class="mzn-orb mzn-orb-b"></div></div>' +
@@ -547,18 +547,75 @@
     return root;
   }
 
+  function calendarObservances(year, month) {
+    var events = [];
+    function addJ(m,d,title,type,holiday) {
+      if(m!==month)return;
+      var date=Jalali.fmt(year,m,d);
+      events.push({date:jToISO(date),title:title,type:type,icon:type.indexOf('جهانی')>=0?'world':type.indexOf('قمری')>=0?'lunar':'iran',isHoliday:!!holiday,observance:true});
+    }
+    var iran=[
+      [1,1,'آغاز نوروز باستانی','تعطیل رسمی ایران',true],[1,2,'نوروز باستانی','تعطیل رسمی ایران',true],[1,3,'نوروز باستانی','تعطیل رسمی ایران',true],[1,4,'نوروز باستانی','تعطیل رسمی ایران',true],
+      [1,12,'روز جمهوری اسلامی ایران','تعطیل رسمی ایران',true],[1,13,'روز طبیعت','تعطیل رسمی ایران',true],
+      [2,1,'روز بزرگداشت سعدی','مناسبت ایرانی',false],[2,10,'روز ملی خلیج فارس','مناسبت ایرانی',false],[2,12,'روز معلم','مناسبت ایرانی',false],[2,25,'روز بزرگداشت فردوسی','مناسبت ایرانی',false],[2,28,'روز بزرگداشت خیام','مناسبت ایرانی',false],
+      [3,14,'رحلت امام خمینی','تعطیل رسمی ایران',true],[3,15,'قیام ۱۵ خرداد','تعطیل رسمی ایران',true],
+      [4,7,'شهادت آیت‌الله بهشتی','مناسبت ایرانی',false],[4,10,'روز صنعت و معدن','مناسبت ایرانی',false],[4,13,'جشن تیرگان','مناسبت ایرانی',false],
+      [5,8,'روز بزرگداشت شیخ شهاب‌الدین سهروردی','مناسبت ایرانی',false],[5,17,'روز خبرنگار','مناسبت ایرانی',false],
+      [6,8,'یادبود رجایی و باهنر','مناسبت ایرانی',false],[6,13,'روز بزرگداشت ابوریحان بیرونی','مناسبت ایرانی',false],[6,27,'روز بزرگداشت شهریار و شعر و ادب فارسی','مناسبت ایرانی',false],[6,31,'آغاز هفته دفاع مقدس','مناسبت ایرانی',false],
+      [7,1,'آغاز سال تحصیلی','مناسبت ایرانی',false],[7,20,'روز بزرگداشت حافظ','مناسبت ایرانی',false],
+      [8,13,'روز ملی مبارزه با استکبار جهانی و روز دانش‌آموز','مناسبت ایرانی',false],[8,16,'روز دانشجو','مناسبت ایرانی',false],[9,25,'روز پژوهش','مناسبت ایرانی',false],[9,26,'روز حمل‌ونقل','مناسبت ایرانی',false],[9,30,'شب یلدا','مناسبت ایرانی',false],
+      [11,22,'پیروزی انقلاب اسلامی','تعطیل رسمی ایران',true],[11,29,'قیام مردم تبریز','مناسبت ایرانی',false],
+      [12,5,'روز مهندس','مناسبت ایرانی',false],[12,15,'روز درختکاری','مناسبت ایرانی',false],[12,29,'روز ملی شدن صنعت نفت','تعطیل رسمی ایران',true]
+    ];
+    iran.forEach(function(x){addJ(x[0],x[1],x[2],x[3],x[4]);});
+    var world=[
+      [1,1,'سال نو میلادی'],[1,4,'روز جهانی خط بریل'],[1,24,'روز جهانی آموزش'],[1,27,'روز یادبود قربانیان هولوکاست'],
+      [2,2,'روز جهانی تالاب‌ها'],[2,4,'روز جهانی سرطان'],[2,11,'روز جهانی زنان و دختران در علم'],[2,13,'روز جهانی رادیو'],[2,20,'روز جهانی عدالت اجتماعی'],[2,21,'روز جهانی زبان مادری'],
+      [3,8,'روز جهانی زنان'],[3,20,'روز جهانی شادی'],[3,21,'روز جهانی شعر'],[3,22,'روز جهانی آب'],[3,23,'روز جهانی هواشناسی'],[3,24,'روز جهانی مبارزه با سل'],
+      [4,2,'روز جهانی آگاهی از اوتیسم'],[4,7,'روز جهانی بهداشت'],[4,22,'روز جهانی زمین'],[4,23,'روز جهانی کتاب و حق مؤلف'],
+      [5,1,'روز جهانی کارگر'],[5,3,'روز جهانی آزادی مطبوعات'],[5,15,'روز جهانی خانواده'],[5,20,'روز جهانی زنبور عسل'],[5,21,'روز جهانی تنوع فرهنگی'],[5,22,'روز جهانی تنوع زیستی'],
+      [6,5,'روز جهانی محیط زیست'],[6,8,'روز جهانی اقیانوس‌ها'],[6,12,'روز جهانی مبارزه با کار کودکان'],[6,20,'روز جهانی پناهندگان'],[6,21,'روز جهانی یوگا'],[6,26,'روز جهانی مبارزه با مواد مخدر'],
+      [7,11,'روز جهانی جمعیت'],[7,18,'روز جهانی نلسون ماندلا'],[8,12,'روز جهانی جوانان'],[8,19,'روز جهانی کمک‌های بشردوستانه'],
+      [9,8,'روز جهانی سوادآموزی'],[9,16,'روز جهانی حفاظت از لایه اوزون'],[9,21,'روز جهانی صلح'],[9,27,'روز جهانی گردشگری'],
+      [10,1,'روز جهانی سالمندان'],[10,5,'روز جهانی معلم'],[10,10,'روز جهانی سلامت روان'],[10,16,'روز جهانی غذا'],[10,24,'روز سازمان ملل متحد'],
+      [11,14,'روز جهانی دیابت'],[11,16,'روز جهانی مدارا'],[11,20,'روز جهانی کودک'],[11,25,'روز جهانی منع خشونت علیه زنان'],
+      [12,1,'روز جهانی ایدز'],[12,3,'روز جهانی افراد دارای معلولیت'],[12,5,'روز جهانی داوطلب'],[12,10,'روز جهانی حقوق بشر'],[12,18,'روز جهانی مهاجران'],[12,25,'کریسمس']
+    ];
+    [year+621,year+622].forEach(function(gy){world.forEach(function(x){var j=Jalali.toJalali(gy,x[0],x[1]);if(j[0]===year&&j[1]===month)addJ(j[1],j[2],x[2],'مناسبت جهانی',false);});});
+    var lunarNames={
+      '1-1':['آغاز سال قمری',false],'1-9':['تاسوعای حسینی',false],'1-10':['عاشورای حسینی',true],
+      '2-20':['اربعین حسینی',false],'2-28':['رحلت پیامبر و شهادت امام حسن مجتبی',true],
+      '3-12':['میلاد پیامبر اکرم به روایت اهل سنت',false],'3-17':['میلاد پیامبر اکرم و امام جعفر صادق',true],
+      '7-13':['ولادت امام علی و روز پدر',true],'7-27':['مبعث پیامبر اکرم',true],
+      '8-15':['ولادت امام مهدی و نیمه شعبان',true],'9-1':['آغاز ماه رمضان',false],
+      '9-19':['شب قدر',false],'9-21':['شهادت امام علی و شب قدر',true],'9-23':['شب قدر',false],
+      '10-1':['عید سعید فطر',true],'10-2':['تعطیلی عید سعید فطر',true],'10-25':['شهادت امام جعفر صادق',true],
+      '12-9':['روز عرفه',false],'12-10':['عید سعید قربان',true],'12-18':['عید غدیر خم',true]
+    };
+    try{
+      var islamic=new Intl.DateTimeFormat('en-US-u-ca-islamic-umalqura',{timeZone:'Asia/Tehran',year:'numeric',month:'numeric',day:'numeric'});
+      for(var d=1;d<=Jalali.daysInMonth(year,month);d++){
+        var g=Jalali.toGregorian(year,month,d),parts={},date=new Date(Date.UTC(g[0],g[1]-1,g[2],12));
+        islamic.formatToParts(date).forEach(function(p){if(p.type==='month'||p.type==='day')parts[p.type]=Number(p.value);});
+        var x=lunarNames[parts.month+'-'+parts.day];
+        if(x)addJ(month,d,x[0]+' (قمری)','مناسبت قمری · تقریبی',x[1]);
+      }
+    }catch(e){console.warn('Lunar calendar observances unavailable',e);}
+    return events;
+  }
+
   function renderCalendar() {
     var now = Jalali.today();
-    var state = { y: now[0], m: now[1], selected: todayJ(), events: [] };
+    var state = { y: now[0], m: now[1], selected: todayJ(), events: [], financeEvents: [] };
     var root = el('mzn-page mzn-calendar',
-      head('تقویم مالی شمسی', 'سررسیدها، اقساط، طلب‌ها و بدهی‌ها در یک تقویم') +
-      '<div class="mzn-panel"><div class="mzn-cal-head"><button id="mzn-cal-prev" type="button">' + Icons.chevronRight + '</button><strong id="mzn-cal-title"></strong><button id="mzn-cal-next" type="button">' + Icons.chevronLeft + '</button></div><div class="mzn-cal-grid" id="mzn-cal-grid"></div><div class="mzn-cal-legend"><span>● یادآوری</span><span>● قسط</span><span>● طلب/بدهی</span></div></div>' +
+      head('تقویم شمسی و مناسبت‌ها', 'مناسبت‌های ایرانی و جهانی، تعطیلات قمری و رویدادهای مالی') +
+      '<div class="mzn-panel"><div class="mzn-cal-head"><button id="mzn-cal-prev" type="button">' + Icons.chevronRight + '</button><strong id="mzn-cal-title"></strong><button id="mzn-cal-next" type="button">' + Icons.chevronLeft + '</button></div><div class="mzn-cal-grid" id="mzn-cal-grid"></div><div class="mzn-cal-legend"><span>● مناسبت ایرانی</span><span>● مناسبت جهانی</span><span>● مناسبت قمری</span><span>● رویداد مالی</span></div><p class="mzn-muted">تاریخ‌ها بر پایه تقویم هجری شمسی ایران هستند. مناسبت‌های قمری با محاسبه تقویم ام‌القری نمایش داده می‌شوند و ممکن است با تقویم رسمی ایران یک روز اختلاف داشته باشند.</p></div>' +
       '<div class="mzn-panel"><div class="mzn-panel-head"><div><h3 id="mzn-cal-selected"></h3><p>رویدادهای انتخاب‌شده</p></div>' + button('mzn-cal-add', 'یادآوری جدید', Icons.plus, 'btn btn-primary') + '</div><div id="mzn-cal-events">در حال دریافت...</div></div>'
     );
     async function loadEvents() {
       try {
         var s = await session();
-        if (!s.user) { state.events = []; draw(); return; }
+        if (!s.user) { state.financeEvents = []; state.events=calendarObservances(state.y,state.m); draw(); return; }
         var qs = await Promise.all([
           s.client.from('mizan_reminders').select('id,title,due_date,due_at,completed,priority').eq('completed', false),
           s.client.from('installments').select('id,installment_number,amount,paid_amount,due_date').is('paid_at', null),
@@ -566,12 +623,13 @@
           s.client.from('personal_debt').select('id,creditor_name,amount,paid_amount,due_date')
         ]);
         qs.forEach(function (x) { if (x.error) throw x.error; });
-        state.events = [];
-        (qs[0].data || []).forEach(function (x) { if (x.due_date) state.events.push({ date: x.due_date, title: x.title, type: 'یادآوری', icon: 'rem' }); });
-        (qs[1].data || []).forEach(function (x) { if (x.due_date && num(x.amount) > num(x.paid_amount)) state.events.push({ date: x.due_date, title: 'قسط ' + x.installment_number + ' · ' + money(num(x.amount) - num(x.paid_amount)), type: 'قسط', icon: 'inst' }); });
-        (qs[2].data || []).forEach(function (x) { if (x.due_date && num(x.amount) > num(x.paid_amount)) state.events.push({ date: x.due_date, title: 'طلب از ' + (x.person_name || 'شخص') + ' · ' + money(num(x.amount) - num(x.paid_amount)), type: 'طلب', icon: 'fin' }); });
-        (qs[3].data || []).forEach(function (x) { if (x.due_date && num(x.amount) > num(x.paid_amount)) state.events.push({ date: x.due_date, title: 'بدهی به ' + (x.creditor_name || 'شخص') + ' · ' + money(num(x.amount) - num(x.paid_amount)), type: 'بدهی', icon: 'fin' }); });
-      } catch (e) { root.querySelector('#mzn-cal-events').innerHTML = '<div class="mzn-muted">برخی رویدادها بارگذاری نشدند: ' + errorMsg(e) + '</div>'; }
+        state.financeEvents = [];
+        (qs[0].data || []).forEach(function (x) { if (x.due_date) state.financeEvents.push({ date: x.due_date, title: x.title, type: 'یادآوری', icon: 'rem' }); });
+        (qs[1].data || []).forEach(function (x) { if (x.due_date && num(x.amount) > num(x.paid_amount)) state.financeEvents.push({ date: x.due_date, title: 'قسط ' + x.installment_number + ' · ' + money(num(x.amount) - num(x.paid_amount)), type: 'قسط', icon: 'inst' }); });
+        (qs[2].data || []).forEach(function (x) { if (x.due_date && num(x.amount) > num(x.paid_amount)) state.financeEvents.push({ date: x.due_date, title: 'طلب از ' + (x.person_name || 'شخص') + ' · ' + money(num(x.amount) - num(x.paid_amount)), type: 'طلب', icon: 'fin' }); });
+        (qs[3].data || []).forEach(function (x) { if (x.due_date && num(x.amount) > num(x.paid_amount)) state.financeEvents.push({ date: x.due_date, title: 'بدهی به ' + (x.creditor_name || 'شخص') + ' · ' + money(num(x.amount) - num(x.paid_amount)), type: 'بدهی', icon: 'fin' }); });
+      } catch (e) { root.querySelector('#mzn-cal-events').innerHTML = '<div class="mzn-muted">برخی رویدادهای مالی بارگذاری نشدند: ' + errorMsg(e) + '</div>'; }
+      state.events=calendarObservances(state.y,state.m).concat(state.financeEvents);
       draw();
     }
     function draw() {
@@ -582,18 +640,18 @@
       ['ش','ی','د','س','چ','پ','ج'].forEach(function (x) { html += '<span class="mzn-cal-weekday">' + x + '</span>'; });
       for (var z = 0; z < first; z++) html += '<span class="mzn-cal-empty"></span>';
       for (var d = 1; d <= dim; d++) {
-        var ds = Jalali.fmt(state.y, state.m, d), n = state.events.filter(function (x) { return x.date === jToISO(ds); }).length;
-        html += '<button type="button" class="mzn-cal-day ' + (ds === state.selected ? 'selected' : '') + (ds === todayJ() ? ' today' : '') + '" data-date="' + ds + '">' + Jalali.faDigits(d) + (n ? '<i>' + n.toLocaleString('fa-IR') + '</i>' : '') + '</button>';
+        var ds = Jalali.fmt(state.y, state.m, d), dayEvents=state.events.filter(function (x) { return x.date === jToISO(ds); }), n=dayEvents.length,holiday=dayEvents.some(function(x){return x.isHoliday;}),titleText=dayEvents.map(function(x){return x.title;}).join('، ');
+        html += '<button type="button" class="mzn-cal-day ' + (ds === state.selected ? 'selected' : '') + (ds === todayJ() ? ' today' : '') + (holiday?' mzn-cal-holiday':'') + (n?' mzn-cal-has-events':'') + '" data-date="' + ds + '" title="' + h(titleText) + '" aria-label="' + h(Jalali.faDigits(d)+' '+Jalali.MONTHS[state.m-1].fa+'؛ '+titleText) + '">' + Jalali.faDigits(d) + (n ? '<i>' + n.toLocaleString('fa-IR') + '</i>' : '') + '</button>';
       }
       grid.innerHTML = html;
       grid.querySelectorAll('[data-date]').forEach(function (b) { b.onclick = function () { state.selected = b.dataset.date; draw(); }; });
       root.querySelector('#mzn-cal-selected').textContent = 'رویدادهای ' + Jalali.faDigits(state.selected);
       var selectedISO = jToISO(state.selected);
       var found = state.events.filter(function (x) { return x.date === selectedISO; });
-      evbox.innerHTML = found.length ? found.map(function (x) { return '<div class="mzn-list-row"><span class="mzn-list-icon">' + (x.icon === 'inst' ? Icons.calendar : x.icon === 'fin' ? Icons.wallet : Icons.bell) + '</span><div><b>' + h(x.title) + '</b><small>' + h(x.type) + '</small></div></div>'; }).join('') : '<div class="mzn-empty">برای این روز رویدادی ثبت نشده است.</div>';
+      evbox.innerHTML = found.length ? found.map(function (x) { return '<div class="mzn-list-row"><span class="mzn-list-icon">' + (x.icon === 'inst' ? Icons.calendar : x.icon === 'fin' ? Icons.wallet : x.icon === 'world' ? Icons.activity : x.icon === 'iran' || x.icon === 'lunar' ? Icons.calendar : Icons.bell) + '</span><div><b>' + h(x.title) + '</b><small>' + h(x.type) + (x.isHoliday?' · تعطیل رسمی':'') + '</small></div></div>'; }).join('') : '<div class="mzn-empty">برای این روز رویدادی ثبت نشده است.</div>';
     }
-    root.querySelector('#mzn-cal-prev').onclick = function () { if (state.m === 1) { state.m = 12; state.y--; } else state.m--; draw(); };
-    root.querySelector('#mzn-cal-next').onclick = function () { if (state.m === 12) { state.m = 1; state.y++; } else state.m++; draw(); };
+    root.querySelector('#mzn-cal-prev').onclick = function () { if (state.m === 1) { state.m = 12; state.y--; } else state.m--; state.events=calendarObservances(state.y,state.m).concat(state.financeEvents); draw(); };
+    root.querySelector('#mzn-cal-next').onclick = function () { if (state.m === 12) { state.m = 1; state.y++; } else state.m++; state.events=calendarObservances(state.y,state.m).concat(state.financeEvents); draw(); };
     root.querySelector('#mzn-cal-add').onclick = function () { App.navigate('reminders-db'); };
     loadEvents();
     return root;
