@@ -138,7 +138,7 @@ try{
   await appFrame.locator('#app').evaluate(()=>window.App.navigate('today'));
   const salaryForecast=await appFrame.locator('#app').evaluate(()=>{
     const year=1405,mi=8,month=Store.blank(),date=d=>Jalali.fmt(year,mi+1,d);
-    for(let d=1;d<=15;d++)if(Jalali.weekday(year,mi+1,d)!==6){
+    for(let d=1;d<=15;d++){
       month.hours.push({date:date(d),hours:d%2?7:8});
       month.websiteSales.push({date:date(d),amount:100000+d*1000});
     }
@@ -148,17 +148,26 @@ try{
     month.benefits.push({date:date(9),amount:15000});
     const cfg={fixedSalary:1000000,hourlyRate:10000,commissionTiers:[{minSales:0,maxSales:null,pct:5}]};
     const p=Analytics.predict(month,15,year,mi,cfg);
-    const expenseChanged=JSON.parse(JSON.stringify(month));expenseChanged.expenses=[{date:date(7),amount:999999999}];const noExpenseImpact=Analytics.predict(expenseChanged,15,year,mi,cfg);return{valid:p.projectedNetSalary>0&&p.projectedHours>=Payroll.compute(month,cfg).totalHours,commissionRate:p.commissionPct,low:p.projectedNetSalaryLow,base:p.projectedNetSalary,high:p.projectedNetSalaryHigh,remaining:p.remainingWorkDays,elapsed:p.elapsedWorkDays,finite:[p.projectedNetSalary,p.projectedHours,p.projectedSales,p.commissionSharePct].every(Number.isFinite),expenseIgnored:p.projectedNetSalary===noExpenseImpact.projectedNetSalary&&p.projectedNetSalaryLow===noExpenseImpact.projectedNetSalaryLow&&p.projectedNetSalaryHigh===noExpenseImpact.projectedNetSalaryHigh};
+    const deductionChanged=JSON.parse(JSON.stringify(month));deductionChanged.deductions=[{date:date(8),amount:999999999}];const noDeductionImpact=Analytics.predict(deductionChanged,15,year,mi,cfg);const fridayLogged=month.hours.some(h=>Jalali.weekday(year,mi+1,Number(h.date.split('/')[2]))===6);return{valid:p.projectedSalary>0&&p.projectedHours>=Payroll.compute(month,cfg).totalHours,commissionRate:p.commissionPct,low:p.projectedSalaryLow,base:p.projectedSalary,high:p.projectedSalaryHigh,remaining:p.remainingWorkDays,elapsed:p.elapsedWorkDays,finite:[p.projectedSalary,p.projectedHours,p.projectedSales,p.commissionSharePct].every(Number.isFinite),deductionsIgnored:p.projectedSalary===noDeductionImpact.projectedSalary&&p.projectedSalaryLow===noDeductionImpact.projectedSalaryLow&&p.projectedSalaryHigh===noDeductionImpact.projectedSalaryHigh,fridayLogged:fridayLogged};
   });
-  if(!salaryForecast.valid||salaryForecast.commissionRate!==5||salaryForecast.low>salaryForecast.base||salaryForecast.base>salaryForecast.high||!salaryForecast.finite||!salaryForecast.expenseIgnored||salaryForecast.remaining<0||salaryForecast.elapsed<1)throw new Error('Salary forecast calculation failed: '+JSON.stringify(salaryForecast));
+  if(!salaryForecast.valid||salaryForecast.commissionRate!==5||salaryForecast.low>salaryForecast.base||salaryForecast.base>salaryForecast.high||!salaryForecast.finite||!salaryForecast.deductionsIgnored||!salaryForecast.fridayLogged||salaryForecast.remaining!==31-15||salaryForecast.elapsed!==15)throw new Error('Salary forecast calculation failed: '+JSON.stringify(salaryForecast));
   const forecastUi=await appFrame.locator('#salary-forecast-card').innerText();
-  if(!forecastUi.includes('پورسانت')||forecastUi.includes('هزینه')||!forecastUi.includes('ساعت کار پیش‌بینی‌شده')||!forecastUi.includes('فروش پیش‌بینی‌شده وب‌سایت')||!forecastUi.includes('فروش پیش‌بینی‌شده حضوری')||forecastUi.includes('کسورات'))throw new Error('Monthly salary forecast breakdown is incomplete or includes deductions: '+forecastUi);
+  if(!forecastUi.includes('پورسانت')||forecastUi.includes('هزینه')||!forecastUi.includes('ساعت کار پیش‌بینی‌شده')||!forecastUi.includes('فروش پیش‌بینی‌شده وب‌سایت')||!forecastUi.includes('فروش پیش‌بینی‌شده حضوری')||!forecastUi.includes('حقوق پیش‌بینی‌شده بدون کسورات')||forecastUi.includes('کسورات پیش‌بینی‌شده'))throw new Error('Monthly salary forecast breakdown is incomplete or includes deductions: '+forecastUi);
   const forecastBoxes=await appFrame.locator('#salary-forecast-card .forecast-metric').count();
   if(forecastBoxes<10)throw new Error('Salary forecast metrics are not displayed in separate bordered boxes: '+forecastBoxes);
   await appFrame.locator('#app').evaluate(()=>window.App.navigate('dashboard'));
   await appFrame.locator('#mzn-salary-forecast').waitFor({state:'visible',timeout:10000});
   const dashboardForecast=await appFrame.locator('#mzn-salary-forecast').innerText();
-  if(!dashboardForecast.includes('پیش‌بینی حقوق این ماه')||!dashboardForecast.includes('حقوق خالص پیش‌بینی‌شده')||!dashboardForecast.includes('ساعت کار پیش‌بینی‌شده')||!dashboardForecast.includes('سهم از ناخالص')||!dashboardForecast.includes('فروش پیش‌بینی‌شده وب‌سایت')||!dashboardForecast.includes('فروش پیش‌بینی‌شده حضوری')||dashboardForecast.includes('هزینه'))throw new Error('Actual home dashboard salary forecast is missing required details: '+dashboardForecast);
+  if(!dashboardForecast.includes('پیش‌بینی حقوق این ماه')||!dashboardForecast.includes('حقوق پیش‌بینی‌شده بدون کسورات')||!dashboardForecast.includes('ساعت کار پیش‌بینی‌شده')||!dashboardForecast.includes('سهم از حقوق پیش‌بینی‌شده')||dashboardForecast.includes('کسورات پیش‌بینی‌شده')||!dashboardForecast.includes('فروش پیش‌بینی‌شده وب‌سایت')||!dashboardForecast.includes('فروش پیش‌بینی‌شده حضوری')||dashboardForecast.includes('هزینه'))throw new Error('Actual home dashboard salary forecast is missing required details: '+dashboardForecast);
+  await appFrame.locator('#app').evaluate(()=>window.App.navigate('calendar'));
+  const solarCalendarText=await appFrame.locator('#page-content').innerText();
+  if(!solarCalendarText.includes('تقویم شمسی و مناسبت‌ها')||!solarCalendarText.includes('مناسبت ایرانی')||!solarCalendarText.includes('مناسبت جهانی')||!solarCalendarText.includes('مناسبت قمری'))throw new Error('Solar calendar does not display Iranian, international and lunar observances');
+  const globalDay=appFrame.locator('.mzn-cal-day[title*="روز جهانی"]').first();
+  await globalDay.waitFor({state:'visible',timeout:10000});
+  await globalDay.click();
+  const selectedObservance=await appFrame.locator('#mzn-cal-events').innerText();
+  if(!selectedObservance.includes('روز جهانی'))throw new Error('Selecting a Solar Hijri calendar date did not show its international observance');
+  await appFrame.locator('#app').evaluate(()=>window.App.navigate('today'));
   const dashboardLastCard=await appFrame.locator('#app .mzn-dashboard').evaluate(node=>node.lastElementChild&&node.lastElementChild.id);
   if(dashboardLastCard!=='mzn-salary-forecast')throw new Error('Salary forecast must be the final item on the home dashboard; last item is '+dashboardLastCard);
   const attendancePromptCount=await appFrame.locator('#mzn-att-hours').count();
