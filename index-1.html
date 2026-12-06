@@ -1401,7 +1401,7 @@ var Analytics=(function(){
     function collect(rows,key,field){
       (rows||[]).forEach(function(r){var day=dayOf(r.date);if(day&&day<=cutoff&&daily[day])daily[day][key]+=Number(r[field])||0;});
     }
-    collect(month.hours,'hours','hours');collect(month.websiteSales,'sales','amount');collect(month.storeSales,'sales','amount');collect(month.websiteSales,'websiteSales','amount');collect(month.storeSales,'storeSales','amount');collect(month.deductions,'deductions','amount');collect(month.benefits,'benefits','amount');
+    collect(month.hours,'hours','hours');collect(month.websiteSales,'sales','amount');collect(month.storeSales,'sales','amount');collect(month.websiteSales,'websiteSales','amount');collect(month.storeSales,'storeSales','amount');collect(month.benefits,'benefits','amount');
     var recentDays=elapsed.slice(-7);
     function pace(key){
       var all=elapsed.reduce(function(a,day){return a+daily[day][key];},0),recent=recentDays.reduce(function(a,day){return a+daily[day][key];},0),wholeRate=elapsed.length?all/elapsed.length:0,recentRate=recentDays.length?recent/recentDays.length:wholeRate,useRecent=recentDays.length>=3,base=useRecent?wholeRate*.65+recentRate*.35:wholeRate;
