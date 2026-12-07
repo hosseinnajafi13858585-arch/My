@@ -163,6 +163,7 @@ try{
   await appFrame.locator('#mzn-salary-forecast').waitFor({state:'visible',timeout:10000});
   const dashboardForecast=await appFrame.locator('#mzn-salary-forecast').innerText();
   if(!dashboardForecast.includes('پیش‌بینی حقوق این ماه')||!dashboardForecast.includes('حقوق پیش‌بینی‌شده بدون کسورات')||!dashboardForecast.includes('ساعت کار پیش‌بینی‌شده')||!dashboardForecast.includes('سهم از حقوق پیش‌بینی‌شده')||dashboardForecast.includes('کسورات پیش‌بینی‌شده')||!dashboardForecast.includes('فروش پیش‌بینی‌شده وب‌سایت')||!dashboardForecast.includes('فروش پیش‌بینی‌شده حضوری')||dashboardForecast.includes('هزینه'))throw new Error('Actual home dashboard salary forecast is missing required details: '+dashboardForecast);
+  await appFrame.locator('#app').evaluate(()=>{if(window.Modal&&Modal.isOpen())Modal.close();document.querySelectorAll('.dp-back,.dp-popup').forEach(n=>n.remove());});
   await appFrame.locator('#app').evaluate(()=>window.App.navigate('calendar'));
   const solarCalendarText=await appFrame.locator('#page-content').innerText();
   if(!solarCalendarText.includes('تقویم شمسی و مناسبت‌ها')||!solarCalendarText.includes('مناسبت ایرانی')||!solarCalendarText.includes('مناسبت جهانی')||!solarCalendarText.includes('مناسبت قمری'))throw new Error('Solar calendar does not display Iranian, international and lunar observances');
