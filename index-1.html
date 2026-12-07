@@ -1402,22 +1402,34 @@ var Analytics=(function(){
       (rows||[]).forEach(function(r){var day=dayOf(r.date);if(day&&day<=cutoff&&daily[day])daily[day][key]+=Number(r[field])||0;});
     }
     collect(month.hours,'hours','hours');collect(month.websiteSales,'sales','amount');collect(month.storeSales,'sales','amount');collect(month.websiteSales,'websiteSales','amount');collect(month.storeSales,'storeSales','amount');collect(month.benefits,'benefits','amount');
-    var recentDays=elapsed.slice(-7);
+    var recentDays=elapsed.slice(-7),workedDates={};
+    (month.hours||[]).forEach(function(h){if(dayOf(h.date)&&Number(h.hours)>0)workedDates[h.date]=true;});
+    var actualWorked=Object.keys(workedDates).length;
+    function workedCount(days){return days.filter(function(day){return daily[day]&&daily[day].hours>0;}).length;}
+    var monthAttendance=elapsed.length?Math.min(1,actualWorked/elapsed.length):0,recentAttendance=recentDays.length?Math.min(1,workedCount(recentDays)/recentDays.length):monthAttendance;
+    var previousYear=mi===0?y-1:y,previousIndex=mi===0?11:mi-1,previousMonth=Store.loadMonth(previousYear,previousIndex),previousDim=Jalali.daysInMonth(previousYear,previousIndex+1),previousClosed={};
+    (previousMonth.leaves||[]).forEach(function(l){if(l.type==='full'||l.type==='store_closed')previousClosed[String(l.date)]=true;});
+    var previousOpenDays=0;for(var pd=1;pd<=previousDim;pd++){var pdate=Jalali.fmt(previousYear,previousIndex+1,pd);if(!previousClosed[pdate])previousOpenDays++;}
+    var previousWorkedDates={};(previousMonth.hours||[]).forEach(function(h){if(Number(h.hours)>0)previousWorkedDates[h.date]=true;});
+    var previousWorked=Object.keys(previousWorkedDates).length,previousAttendance=previousOpenDays?Math.min(1,previousWorked/previousOpenDays):0,previousStats=Payroll.compute(previousMonth,cfg),previousHoursPerDay=previousWorked?previousStats.totalHours/previousWorked:0;
+    var attendanceRate=elapsed.length<4||actualWorked<2?(previousAttendance>0?previousAttendance:.75):(monthAttendance*.7+recentAttendance*.3);
+    attendanceRate=Math.max(0,Math.min(1,attendanceRate));
+    var projectedWorkDays=actualWorked+attendanceRate*remaining.length,projectedRemainingWorkDays=Math.max(0,projectedWorkDays-actualWorked);
     function pace(key){
-      var all=elapsed.reduce(function(a,day){return a+daily[day][key];},0),recent=recentDays.reduce(function(a,day){return a+daily[day][key];},0),wholeRate=elapsed.length?all/elapsed.length:0,recentRate=recentDays.length?recent/recentDays.length:wholeRate,useRecent=recentDays.length>=3,base=useRecent?wholeRate*.65+recentRate*.35:wholeRate;
+      var all=elapsed.reduce(function(a,day){return a+daily[day][key];},0),recent=recentDays.reduce(function(a,day){return a+daily[day][key];},0),wholeDen=key==='hours'?Math.max(1,actualWorked):Math.max(1,elapsed.length),recentDen=key==='hours'?Math.max(1,workedCount(recentDays)):Math.max(1,recentDays.length),wholeRate=all/wholeDen,recentRate=recent/recentDen,useRecent=recentDays.length>=3,base=useRecent?wholeRate*.65+recentRate*.35:wholeRate;
       return{base:base,low:useRecent?Math.min(wholeRate,recentRate)*.9:wholeRate*.8,high:useRecent?Math.max(wholeRate,recentRate)*1.1:wholeRate*1.2};
     }
     var rates={hours:pace('hours'),sales:pace('sales'),websiteSales:pace('websiteSales'),storeSales:pace('storeSales'),benefits:pace('benefits')};
+    if(actualWorked===0&&previousHoursPerDay>0)rates.hours={base:previousHoursPerDay,low:previousHoursPerDay*.8,high:previousHoursPerDay*1.2};
     function scenario(kind){
-      var hours=s.totalHours+rates.hours[kind]*remaining.length,websiteSales=s.websiteSales+rates.websiteSales[kind]*remaining.length,storeSales=s.storeSales+rates.storeSales[kind]*remaining.length,sales=websiteSales+storeSales,benefits=s.totalBenefits+rates.benefits[kind]*remaining.length;
+      var attendanceMultiplier=kind==='low'?.85:kind==='high'?1.05:1,futureWorkDays=Math.max(0,Math.min(remaining.length,attendanceRate*attendanceMultiplier*remaining.length));
+      var hours=s.totalHours+rates.hours[kind]*futureWorkDays,websiteSales=s.websiteSales+rates.websiteSales[kind]*remaining.length,storeSales=s.storeSales+rates.storeSales[kind]*remaining.length,sales=websiteSales+storeSales,benefits=s.totalBenefits+rates.benefits[kind]*remaining.length;
       var pct=month.commissionPct!=null?Number(month.commissionPct):CommissionTiers.getCommissionPct(sales,cfg.commissionTiers||[]),commission=sales*pct/100,hourlySalary=hours*s.hourlyRate,gross=s.fixedSalary+commission+hourlySalary+benefits;
       return{hours:hours,sales:sales,websiteSales:websiteSales,storeSales:storeSales,benefits:benefits,commissionPct:pct,commission:commission,hourlySalary:hourlySalary,grossSalary:gross,salary:gross};
     }
-    var base=scenario('base'),low=scenario('low'),high=scenario('high'),workedDates={};
-    (month.hours||[]).forEach(function(h){if(dayOf(h.date)&&Number(h.hours)>0)workedDates[h.date]=true;});
-    var actualWorked=Object.keys(workedDates).length,attendance=elapsed.length?Math.min(1,actualWorked/elapsed.length):0,projectedWorkDays=actualWorked+attendance*remaining.length;
+    var base=scenario('base'),low=scenario('low'),high=scenario('high');
     function share(value,total){return total>0?value/total*100:0;}
-    return{projectedHours:base.hours,projectedSales:base.sales,projectedWebsiteSales:base.websiteSales,projectedStoreSales:base.storeSales,projectedBenefits:base.benefits,projectedCommission:base.commission,projectedHourlySalary:base.hourlySalary,projectedGrossSalary:base.grossSalary,projectedSalary:base.salary,projectedSalaryLow:Math.min(low.salary,base.salary,high.salary),projectedSalaryHigh:Math.max(low.salary,base.salary,high.salary),commissionPct:base.commissionPct,commissionSharePct:share(base.commission,base.grossSalary),hourlySharePct:share(base.hourlySalary,base.grossSalary),fixedSharePct:share(s.fixedSalary,base.grossSalary),fixedSalary:s.fixedSalary,hourlyRate:s.hourlyRate,remainingWorkDays:remaining.length,elapsedWorkDays:elapsed.length,projectedWorkDays:projectedWorkDays,recentTrendUsed:recentDays.length>=3,coveragePct:dim?Math.round(cutoff/dim*100):0,settled:!!(month._settlement&&month._settlement.locked)};
+    return{projectedHours:base.hours,projectedSales:base.sales,projectedWebsiteSales:base.websiteSales,projectedStoreSales:base.storeSales,projectedBenefits:base.benefits,projectedCommission:base.commission,projectedHourlySalary:base.hourlySalary,projectedGrossSalary:base.grossSalary,projectedSalary:base.salary,projectedSalaryLow:Math.min(low.salary,base.salary,high.salary),projectedSalaryHigh:Math.max(low.salary,base.salary,high.salary),commissionPct:base.commissionPct,commissionSharePct:share(base.commission,base.grossSalary),hourlySharePct:share(base.hourlySalary,base.grossSalary),fixedSharePct:share(s.fixedSalary,base.grossSalary),fixedSalary:s.fixedSalary,hourlyRate:s.hourlyRate,remainingWorkDays:remaining.length,elapsedWorkDays:elapsed.length,projectedWorkDays:projectedWorkDays,projectedRemainingWorkDays:projectedRemainingWorkDays,attendanceRate:attendanceRate,recentTrendUsed:recentDays.length>=3,coveragePct:dim?Math.round(cutoff/dim*100):0,settled:!!(month._settlement&&month._settlement.locked)};
   }
   return{bestDayAnalysis:bestDayAnalysis,predict:predict};
 })();
