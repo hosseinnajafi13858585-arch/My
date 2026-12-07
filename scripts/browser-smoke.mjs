@@ -137,6 +137,19 @@ try{
   }
   const weatherClassification=await appFrame.locator('#app').evaluate(()=>{const f=window.MizanWeatherPrecipitation;if(typeof f!=='function')return null;return{snow:f(71,0,2,5,80),rain:f(61,1.2,0,1,70),mixed:f(61,1,.2,7,60),none:f(0,0,0,0,0)};});
   if(!weatherClassification||weatherClassification.snow.kind!=='snow'||weatherClassification.rain.kind!=='rain'||weatherClassification.mixed.kind!=='mixed'||weatherClassification.none.kind!=='none')throw new Error('Weather precipitation classifier misidentified rain, snow, mixed precipitation or dry weather');
+  await appFrame.locator('#app').evaluate(()=>{
+    const originalFetch=window.fetch,geoDescriptor=Object.getOwnPropertyDescriptor(navigator,'geolocation');
+    const fakeNow='2026-12-07T12:00',hours=Array.from({length:18},(_,i)=>'2026-12-07T'+String(i+6).padStart(2,'0')+':00');
+    const fakeWeather={timezone:'Asia/Tehran',current:{time:fakeNow,temperature_2m:2,relative_humidity_2m:80,apparent_temperature:-1,is_day:1,precipitation:.2,rain:0,snowfall:.2,weather_code:71,wind_speed_10m:12},hourly:{time:hours,temperature_2m:hours.map(()=>2),apparent_temperature:hours.map(()=>-1),precipitation_probability:hours.map((_,i)=>i===12?90:i===15?70:0),precipitation:hours.map((_,i)=>i===12?.4:i===15?1.2:0),rain:hours.map((_,i)=>i===15?1.2:0),showers:hours.map(()=>0),snowfall:hours.map((_,i)=>i===12?.4:0),precipitation_type:hours.map((_,i)=>i===12?5:i===15?1:0),weather_code:hours.map((_,i)=>i===12?71:i===15?61:0),wind_speed_10m:hours.map(()=>12)},daily:{time:['2026-12-07','2026-12-08','2026-12-09'],weather_code:[71,61,3],temperature_2m_min:[1,3,2],temperature_2m_max:[4,8,7],rain_sum:[0,5.3,0],showers_sum:[0,0,0],snowfall_sum:[2.4,0,0],precipitation_sum:[2.4,5.3,0],precipitation_probability_max:[90,80,0]}};
+    window.fetch=function(url,options){const u=String(url);if(u.indexOf('api.open-meteo.com/v1/forecast')>=0)return Promise.resolve({ok:true,json:()=>Promise.resolve(fakeWeather)});if(u.indexOf('api.bigdatacloud.net/data/reverse-geocode-client')>=0)return Promise.resolve({ok:true,json:()=>Promise.resolve({locality:'مشهد',principalSubdivision:'خراسان رضوی',countryName:'ایران'})});return originalFetch.call(window,url,options);};
+    Object.defineProperty(navigator,'geolocation',{configurable:true,value:{watchPosition:function(success){window.setTimeout(()=>success({coords:{latitude:36.3,longitude:59.6,accuracy:25}}),0);return 77;}}});
+    window.__mizanWeatherSmokeRestore=function(){window.fetch=originalFetch;if(geoDescriptor)Object.defineProperty(navigator,'geolocation',geoDescriptor);else delete navigator.geolocation;};
+  });
+  await appFrame.locator('#app').evaluate(()=>window.App.navigate('weather'));
+  await appFrame.locator('#mzn-weather-card .mzn-weather-daily').waitFor({state:'visible',timeout:10000});
+  const precipitationUi=await appFrame.locator('#mzn-weather-card').innerText();
+  if(!precipitationUi.includes('بارش برف')||!precipitationUi.includes('بارش باران')||!precipitationUi.includes('بارشی پیش‌بینی نشده')||!precipitationUi.includes('برف ۲٫۴ cm')&&!precipitationUi.includes('برف 2.4 cm'))throw new Error('Weather UI did not display explicit rain/snow/no-precipitation forecasts and amounts: '+precipitationUi);
+  await appFrame.locator('#app').evaluate(()=>{if(window.__mizanWeatherSmokeRestore)window.__mizanWeatherSmokeRestore();});
   await appFrame.locator('#app').evaluate(()=>window.App.navigate('today'));
   const salaryForecast=await appFrame.locator('#app').evaluate(()=>{
     const year=1405,mi=8,month=Store.blank(),date=d=>Jalali.fmt(year,mi+1,d);
