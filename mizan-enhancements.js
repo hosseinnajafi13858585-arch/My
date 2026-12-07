@@ -194,7 +194,7 @@
       
       '<div><small>ساعت کار پیش‌بینی‌شده</small><b style="display:block">' + num(forecast.projectedHours).toLocaleString('fa-IR', { maximumFractionDigits: 1 }) + ' ساعت</b><small>حقوق ساعتی: ' + money(forecast.projectedHourlySalary) + '</small></div>' +
       '' +
-      '<div><small>روزهای کاری باقی‌مانده</small><b style="display:block">' + num(forecast.remainingWorkDays).toLocaleString('fa-IR') + ' روز</b></div></div>' +
+      '<div><small>روزهای تقویمی باقی‌مانده</small><b style="display:block">' + num(forecast.remainingWorkDays).toLocaleString('fa-IR') + ' روز</b></div>' + '<div><small>روزهای کاری برآوردی تا پایان ماه</small><b style="display:block">' + num(forecast.projectedWorkDays).toLocaleString('fa-IR',{maximumFractionDigits:1}) + ' روز</b><small>حضور برآوردی: ' + Math.round(num(forecast.attendanceRate)*100).toLocaleString('fa-IR') + '٪</small></div></div>' +
       '<p style="margin-top:11px;font-size:10px;line-height:1.8;color:var(--mzn-muted,var(--txs,#64748b))">میانگین تمام روزهای تقویمی با وزن‌دهی به روند ۷ روز اخیر محاسبه شده است؛ ' + (forecast.recentTrendUsed ? 'روند اخیر نیز لحاظ شده.' : 'برای تحلیل روند اخیر داده کافی وجود ندارد.') + ' مبلغ نهایی ممکن است با ثبت‌های بعدی تغییر کند.</p></div>';
     var root = el('mzn-page mzn-dashboard',
       '<div class="mzn-welcome"><div><span class="mzn-eyebrow">MIZAN · PERSONAL FINANCE</span><h2>' + greeting() + '، ' + h((Auth.getUser() && (Auth.getUser().name || Auth.getUser().username)) || 'خوش آمدی') + '</h2><p>امروز ' + h(Jalali.faDigits(Jalali.fmt(t[0], t[1], t[2]))) + ' است؛ وضعیت مالی‌ات را یک‌جا ببین.</p><p class="mzn-daily-quote">' + h(quote) + '</p></div><div class="mzn-date-chip">' + h(Jalali.MONTHS[t[1] - 1].fa + ' ' + Jalali.faDigits(t[0])) + '</div></div>' +
