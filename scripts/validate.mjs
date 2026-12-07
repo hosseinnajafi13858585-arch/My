@@ -50,7 +50,7 @@ assert.match(read('index.html'),/auth\.getSession\(\)/,'Offline entry must requi
 assert.match(read('index.html'),/beforeinstallprompt/,'Android install prompt handler missing');
 assert.match(read('index.html'),/apple-mobile-web-app-capable/,'iOS web app metadata missing');
 assert.match(read('index-1.html'),/mizan-premium-motion-v1/,'App motion layer missing');
-assert.match(read('index-1.html'),/mizan-enhancements\.js\?v=62/,'Enhancement cache version mismatch');
+assert.match(read('index-1.html'),/mizan-enhancements\.js\?v=63/,'Enhancement cache version mismatch');
 const appHtml=read('index-1.html');
 const ext=read('mizan-enhancements.js');
 assert.ok(ext.includes('window.MizanWeatherPrecipitation=weatherPrecipitation')&&ext.includes('precipitation_type')&&ext.includes('snowfall_sum')&&ext.includes('بارش روزهای آینده'),'Weather must render explicit rain/snow forecast');
