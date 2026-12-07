@@ -125,7 +125,7 @@ try{
   if(visibleButtons<5)throw new Error('Core dashboard controls did not render');
   const pageSections=await appFrame.locator('#page-content > *').count();
   if(pageSections<1) throw new Error('Offline dashboard content did not render');
-  const routes=['today','months','month-detail','reminders','records','finance','achievements','settings','users','audit','dashboard','market','documents','assistant','reminders-db','calendar','more'];
+  const routes=['weather','today','months','month-detail','reminders','records','finance','achievements','settings','users','audit','dashboard','market','documents','assistant','reminders-db','calendar','more'];
   for(const route of routes){
     await appFrame.locator('#app').evaluate((el,name)=>window.App.navigate(name),route);
     const sectionCount=await appFrame.locator('#page-content').evaluate(el=>el.children.length);
@@ -135,6 +135,8 @@ try{
     const mobileRouteOverflow=await appFrame.locator('html').evaluate(el=>el.scrollWidth>el.clientWidth+1);
     if(mobileRouteOverflow)throw new Error('Horizontal overflow on mobile route: '+route);
   }
+  const weatherClassification=await appFrame.locator('#app').evaluate(()=>{const f=window.MizanWeatherPrecipitation;if(typeof f!=='function')return null;return{snow:f(71,0,2,5,80),rain:f(61,1.2,0,1,70),mixed:f(61,1,.2,7,60),none:f(0,0,0,0,0)};});
+  if(!weatherClassification||weatherClassification.snow.kind!=='snow'||weatherClassification.rain.kind!=='rain'||weatherClassification.mixed.kind!=='mixed'||weatherClassification.none.kind!=='none')throw new Error('Weather precipitation classifier misidentified rain, snow, mixed precipitation or dry weather');
   await appFrame.locator('#app').evaluate(()=>window.App.navigate('today'));
   const salaryForecast=await appFrame.locator('#app').evaluate(()=>{
     const year=1405,mi=8,month=Store.blank(),date=d=>Jalali.fmt(year,mi+1,d);
@@ -151,6 +153,8 @@ try{
     const deductionChanged=JSON.parse(JSON.stringify(month));deductionChanged.deductions=[{date:date(8),amount:999999999}];const noDeductionImpact=Analytics.predict(deductionChanged,15,year,mi,cfg);const fridayLogged=month.hours.some(h=>Jalali.weekday(year,mi+1,Number(h.date.split('/')[2]))===6);return{valid:p.projectedSalary>0&&p.projectedHours>=Payroll.compute(month,cfg).totalHours,commissionRate:p.commissionPct,low:p.projectedSalaryLow,base:p.projectedSalary,high:p.projectedSalaryHigh,remaining:p.remainingWorkDays,dim:Jalali.daysInMonth(year,mi+1),elapsed:p.elapsedWorkDays,finite:[p.projectedSalary,p.projectedHours,p.projectedSales,p.commissionSharePct].every(Number.isFinite),deductionsIgnored:p.projectedSalary===noDeductionImpact.projectedSalary&&p.projectedSalaryLow===noDeductionImpact.projectedSalaryLow&&p.projectedSalaryHigh===noDeductionImpact.projectedSalaryHigh,fridayLogged:fridayLogged};
   });
   if(!salaryForecast.valid||salaryForecast.commissionRate!==5||salaryForecast.low>salaryForecast.base||salaryForecast.base>salaryForecast.high||!salaryForecast.finite||!salaryForecast.deductionsIgnored||!salaryForecast.fridayLogged||salaryForecast.remaining!==salaryForecast.dim-15||salaryForecast.elapsed!==15)throw new Error('Salary forecast calculation failed: '+JSON.stringify(salaryForecast));
+  const sparseAttendance=await appFrame.locator('#app').evaluate(()=>{const year=1405,mi=8,month=Store.blank(),date=d=>Jalali.fmt(year,mi+1,d);for(let d=1;d<=15;d++)if(d<=5)month.hours.push({date:date(d),hours:8});const cfg={fixedSalary:1000000,hourlyRate:10000,commissionTiers:[{minSales:0,maxSales:null,pct:5}]},p=Analytics.predict(month,15,year,mi,cfg),expectedRate=(5/15)*.7,expectedHours=40+8*expectedRate*p.remainingWorkDays;return{hours:p.projectedHours,expectedHours,attendance:p.attendanceRate,expectedRate,projectedRemainingWorkDays:p.projectedRemainingWorkDays};});
+  if(Math.abs(sparseAttendance.hours-sparseAttendance.expectedHours)>.001||Math.abs(sparseAttendance.attendance-sparseAttendance.expectedRate)>.001)throw new Error('Sparse-attendance forecast should estimate hours from attended-day hours and weighted attendance: '+JSON.stringify(sparseAttendance));
   const forecastUi=await appFrame.locator('#salary-forecast-card').innerText();
   if(!forecastUi.includes('پورسانت')||forecastUi.includes('هزینه')||!forecastUi.includes('ساعت کار پیش‌بینی‌شده')||!forecastUi.includes('فروش پیش‌بینی‌شده وب‌سایت')||!forecastUi.includes('فروش پیش‌بینی‌شده حضوری')||!forecastUi.includes('حقوق پیش‌بینی‌شده بدون کسورات')||forecastUi.includes('کسورات پیش‌بینی‌شده'))throw new Error('Monthly salary forecast breakdown is incomplete or includes deductions: '+forecastUi);
   const forecastBoxes=await appFrame.locator('#salary-forecast-card .forecast-metric').count();
