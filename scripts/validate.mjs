@@ -54,6 +54,7 @@ assert.match(read('index-1.html'),/mizan-enhancements\.js\?v=62/,'Enhancement ca
 const appHtml=read('index-1.html');
 const ext=read('mizan-enhancements.js');
 assert.ok(ext.includes('window.MizanWeatherPrecipitation=weatherPrecipitation')&&ext.includes('precipitation_type')&&ext.includes('snowfall_sum')&&ext.includes('بارش روزهای آینده'),'Weather must render explicit rain/snow forecast');
+assert.ok(ext.includes('weatherDataCache')&&ext.includes('Date.now()-cached.savedAt<10*60*1000'),'Weather should reuse recent cached forecast data');
 assert.ok(appHtml.includes('attendanceRate*attendanceMultiplier*remaining.length')&&appHtml.includes('projectedRemainingWorkDays'),'Forecast must account for attendance rate and actual workday hours');
 assert.ok(appHtml.includes('projectedWebsiteSales')&&appHtml.includes('projectedStoreSales'),'Separate website and in-person sales forecast fields missing');
 const forecastStart=appHtml.indexOf('id="salary-forecast-card"'),forecastEnd=appHtml.indexOf('frag.appendChild(ac)',forecastStart),forecastSection=forecastStart>=0&&forecastEnd>forecastStart?appHtml.slice(forecastStart,forecastEnd):'';
