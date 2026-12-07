@@ -1416,7 +1416,7 @@ var Analytics=(function(){
     attendanceRate=Math.max(0,Math.min(1,attendanceRate));
     var projectedWorkDays=actualWorked+attendanceRate*remaining.length,projectedRemainingWorkDays=Math.max(0,projectedWorkDays-actualWorked);
     function pace(key){
-      var all=elapsed.reduce(function(a,day){return a+daily[day][key];},0),recent=recentDays.reduce(function(a,day){return a+daily[day][key];},0),wholeDen=key==='hours'?Math.max(1,actualWorked):Math.max(1,elapsed.length),recentDen=key==='hours'?Math.max(1,workedCount(recentDays)):Math.max(1,recentDays.length),wholeRate=all/wholeDen,recentRate=recent/recentDen,useRecent=recentDays.length>=3,base=useRecent?wholeRate*.65+recentRate*.35:wholeRate;
+      var all=elapsed.reduce(function(a,day){return a+daily[day][key];},0),recent=recentDays.reduce(function(a,day){return a+daily[day][key];},0),wholeDen=key==='hours'?Math.max(1,actualWorked):Math.max(1,elapsed.length),recentWorkedCount=workedCount(recentDays),recentDen=key==='hours'?Math.max(1,recentWorkedCount):Math.max(1,recentDays.length),wholeRate=all/wholeDen,recentRate=key==='hours'&&recentWorkedCount===0?wholeRate:recent/recentDen,useRecent=recentDays.length>=3,base=useRecent?wholeRate*.65+recentRate*.35:wholeRate;
       return{base:base,low:useRecent?Math.min(wholeRate,recentRate)*.9:wholeRate*.8,high:useRecent?Math.max(wholeRate,recentRate)*1.1:wholeRate*1.2};
     }
     var rates={hours:pace('hours'),sales:pace('sales'),websiteSales:pace('websiteSales'),storeSales:pace('storeSales'),benefits:pace('benefits')};
