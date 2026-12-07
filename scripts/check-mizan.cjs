@@ -24,6 +24,8 @@ if(!html.includes('viewport-fit=cover')||!entryHtml.includes('viewport-fit=cover
 for(const page of ['compare','behavior','weather'])if(!html.includes("case'"+page+"'")||!ext.includes(page+': render'))throw Error('Missing route '+page);
 if(/function renderAssistant|function assistantReply|function forecast\(/.test(ext)||/case'assistant'|پیش‌بینی شفاف پایان ماه/.test(html))throw Error('Removed feature still referenced');
 if(!ext.includes('function weatherSeason')||!ext.includes('weatherSeason(d.timezone)'))throw Error('Weather season mapping missing');
+if(!ext.includes('window.MizanWeatherPrecipitation=weatherPrecipitation')||!ext.includes('precipitation_type')||!ext.includes('snowfall_sum')||!ext.includes('بارش روزهای آینده')||!ext.includes('نوع بارش:')||!ext.includes('بارش برف')||!ext.includes('بارشی پیش‌بینی نشده'))throw Error('Weather forecast must distinguish rain, snow, and no precipitation with matching icons and a multi-day outlook');
+if(!html.includes('previousAttendance>0?previousAttendance:.75')||!html.includes("key==='hours'?Math.max(1,actualWorked)")||!html.includes('attendanceRate*attendanceMultiplier*remaining.length')||!html.includes('projectedRemainingWorkDays'))throw Error('Salary forecast must project hours by attendance and average hours per attended day');
 const qfn=ext.match(/function dailyQuote\(\)\{([\s\S]*?)\n  \}/);if(!qfn)throw Error('Motivation bank missing');
 const starts=qfn[1].match(/var starts=\[([\s\S]*?)\];/),ends=qfn[1].match(/var ends=\[([\s\S]*?)\];/);if(!starts||!ends)throw Error('Motivation lists missing');
 const count=(starts[1].match(/,/g)||[]).length+1;const endCount=(ends[1].match(/,/g)||[]).length+1;if(count*endCount<200)throw Error('Motivation bank must contain at least 200 unique combinations');
