@@ -2081,8 +2081,10 @@ var UI=(function(){
       '<div class="forecast-metric"><span>سهم پورسانت از حقوق پیش‌بینی‌شده</span><b>'+Fmt.pct(pred.commissionSharePct)+'</b></div>'+
       
       '<div class="forecast-metric"><span>روزهای کاری سپری‌شده</span><b>'+pred.elapsedWorkDays+' روز</b></div>'+
-      '<div class="forecast-metric"><span>روزهای کاری باقی‌مانده</span><b>'+pred.remainingWorkDays+' روز</b></div></div>'+
-      '<div class="forecast-note">این تخمین بر پایه تمام روزهای تقویمی و وزن‌دهی به روند ۷ روز اخیر محاسبه شده است؛ '+(pred.recentTrendUsed?'روند اخیر نیز لحاظ شده':'برای روند اخیر داده کافی ثبت نشده')+'. مبلغ نهایی ممکن است تغییر کند.</div></div>';
+      '<div class="forecast-metric"><span>روزهای تقویمی باقی‌مانده</span><b>'+pred.remainingWorkDays+' روز</b></div>'+
+      '<div class="forecast-metric"><span>روزهای کاری برآوردی تا پایان ماه</span><b>'+Number(pred.projectedWorkDays).toLocaleString("fa-IR",{maximumFractionDigits:1})+' روز</b></div>'+
+      '<div class="forecast-metric"><span>نرخ حضور تخمینی</span><b>'+Math.round(Number(pred.attendanceRate)*100).toLocaleString("fa-IR")+'٪</b></div></div>'+
+      '<div class="forecast-note">فروش و مزایا بر اساس روزهای تقویمی و روند ۷ روز اخیر برآورد می‌شوند؛ ساعت کار بر پایه میانگین ساعت روزهای حضور و نرخ حضور تخمینی، با استفاده از کارکرد ماه جاری و سابقه ماه قبل محاسبه می‌شود. روزهای تعطیل حذف نشده‌اند. '+(pred.recentTrendUsed?'روند اخیر نیز لحاظ شده':'برای روند اخیر داده کافی ثبت نشده')+'. مبلغ نهایی ممکن است تغییر کند.</div></div>';
     frag.appendChild(ac);
     return frag;
   }
