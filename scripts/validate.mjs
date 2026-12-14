@@ -185,5 +185,5 @@ assert.match(appHtml,/function applyColorPalette\(name\)/,'Global palette applic
 assert.match(appHtml,/Store\.setPalette\(selected\)/,'Palette selection must persist for the current user');
 assert.match(appHtml,/data-color-palette/,'Palette choices must be available in settings');
 assert.match(appHtml,/--mzn-pri/,'Parent navigation must receive the selected palette colors');
-assert.match(sw,/mizan-shell-v88/,'Service worker shell cache version must be refreshed');
+assert.match(sw,/mizan-shell-v89/,'Service worker shell cache version must be refreshed');
 console.log('PWA manifest, install hooks, offline auth guard, precache assets, and public-key safety checks passed.');
