@@ -185,7 +185,7 @@ assert.match(appHtml,/function applyColorPalette\(name\)/,'Global palette applic
 assert.match(appHtml,/Store\.setPalette\(selected\)/,'Palette selection must persist for the current user');
 assert.match(appHtml,/data-color-palette/,'Palette choices must be available in settings');
 assert.match(appHtml,/--mzn-pri/,'Parent navigation must receive the selected palette colors');
-assert.match(sw,/mizan-shell-v91/,'Service worker shell cache version must be refreshed');
+assert.match(sw,/mizan-shell-v92/,'Service worker shell cache version must be refreshed');
 assert.ok(read('index.html').includes('function applyShellAppearance(appearance)'),'Login shell must accept the selected account palette');
 assert.ok(read('index.html').includes("setAttribute('data-palette'"),'Login shell must keep seasonal styles from overriding the selected palette');
 assert.ok(read('mizan-enhancements.js').includes("!root.hasAttribute('data-palette')"),'Seasonal theme must not override a user-selected palette');
