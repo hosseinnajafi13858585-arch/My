@@ -356,7 +356,7 @@ try{
   for(const palette of ['emerald','purple','gold','gray','brown','blue','red','cream']){
     const choice=appFrame.locator('.mzn-palette-choice[data-color-palette="'+palette+'"]');
     await choice.click();
-    const active=await appFrame.locator('#app').evaluate((el,key)=>document.documentElement.getAttribute('data-palette')===key&&window.Store.getPalette()===key,key=>key,palette);
+    const active=await appFrame.locator('#app').evaluate((el,key)=>document.documentElement.getAttribute('data-palette')===key&&window.Store.getPalette()===key,palette);
     if(!active)throw new Error('Palette did not apply or persist: '+palette);
     await page.waitForFunction(key=>document.documentElement.getAttribute('data-palette')===key,palette,{timeout:5000});
     if(await choice.getAttribute('aria-pressed')!=='true')throw new Error('Palette selection state did not update: '+palette);
