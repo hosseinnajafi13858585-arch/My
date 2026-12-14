@@ -72,4 +72,9 @@ for(const [file,source] of [['index.html',entryHtml],['index-1.html',html]]){
     const css=m[1];if((css.match(/{/g)||[]).length!==(css.match(/}/g)||[]).length)throw Error('Unbalanced CSS braces in '+file);
   }
 }
+if(!html.includes('window.MizanNormalizeDigits=normalizeDigits')||!html.includes('input[type="number"]')||!html.includes('data-mizan-numeric')||!html.includes('inputmode')||!html.includes('MutationObserver'))throw Error('All dynamically rendered numeric inputs must accept Persian and Arabic numerals');
+const digitHelper=html.match(/function normalizeDigits\(value\)\{[\\s\\S]*?\n  \}/);
+if(!digitHelper)throw Error('Persian/Arabic digit normalization helper missing');
+const normalizeDigits=new Function(digitHelper[0]+';return normalizeDigits;')();
+for(const [raw,expected] of [['۱۲۳۴۵۶۷۸۹۰','1234567890'],['١٢٣٤٥٦٧٨٩٠','1234567890'],['۱٬۲۳۴٬۵۶۷٫۸۹','1234567.89'],['−۱۲٫۵','-12.5'],[' ۹۰،۰۰۰ ','90000']])if(normalizeDigits(raw)!==expected)throw Error('Digit normalization failed for '+raw+': '+normalizeDigits(raw));
 console.log('Mizan static checks passed. Inline scripts:',inlineCount,'; HTML, CSS, PWA assets, weather seasons, routes and service worker checks passed.');
