@@ -227,6 +227,21 @@ try{
     return{tables:tables.length,rows:tables.map(table=>[...table.querySelectorAll('tbody tr')].map(row=>row.cells[0]?.textContent?.trim()||'')),editIndices:tables.map(table=>table.querySelector('tbody tr:first-child button.ed')?.getAttribute('data-ei')||null)};
   });
   if(monthOrder.tables!==7||monthOrder.rows.some(rows=>rows.length!==2)||monthOrder.rows.some(rows=>rows[0]!==monthFixture.earlyLabel||rows[1]!==monthFixture.lateLabel)||monthOrder.editIndices.some(index=>index!=='1'))throw new Error('Monthly records are not date-sorted or original edit indices were not preserved: '+JSON.stringify(monthOrder));
+  const monthAddCases=[['add-hours','#hf-sv','#hf-c'],['add-websiteSales','#sf-sv','#sf-c'],['add-storeSales','#sf-sv','#sf-c'],['add-leaves','#lf-sv','#lf-c'],['add-expenses','#mf-sv','#mf-c'],['add-deductions','#mf-sv','#mf-c'],['add-benefits','#mf-sv','#mf-c']];
+  for(const [trigger,save,cancel] of monthAddCases){
+    await appFrame.locator('#'+trigger).click();
+    await appFrame.locator(save).waitFor({state:'visible',timeout:10000});
+    await appFrame.locator(cancel).click();
+    await appFrame.locator(save).waitFor({state:'detached',timeout:10000});
+  }
+  const monthEditCases=[['#hf-sv','#hf-c'],['#sf-sv','#sf-c'],['#sf-sv','#sf-c'],['#lf-sv','#lf-c'],['#mf-sv','#mf-c'],['#mf-sv','#mf-c'],['#mf-sv','#mf-c']];
+  for(let i=0;i<monthEditCases.length;i++){
+    const [save,cancel]=monthEditCases[i];
+    await appFrame.locator('#page-content table.dt').nth(i).locator('tbody tr:first-child button.ed').click();
+    await appFrame.locator(save).waitFor({state:'visible',timeout:10000});
+    await appFrame.locator(cancel).click();
+    await appFrame.locator(save).waitFor({state:'detached',timeout:10000});
+  }
   const quotaSafety=await appFrame.locator('#app').evaluate(()=>{
     const year=1405,mi=8,key=Store.mkey(year,mi),before=localStorage.getItem(key),originalSet=Storage.prototype.setItem,originalRemove=Storage.prototype.removeItem;
     let saveResult,settleResult,deleteResult;
