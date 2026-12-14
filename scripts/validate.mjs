@@ -173,4 +173,17 @@ assert.doesNotMatch(['index.html','index-1.html','mizan-enhancements.js','sw.js'
 assert.match(appHtml,/window\.MizanNormalizeDigits=normalizeDigits/,'Persian and Arabic numeral input normalization must be available');
 assert.match(appHtml,/input\[type="number"\]/,'All number inputs must be converted to text-based numeric fields');
 assert.match(appHtml,/MutationObserver/,'Dynamically added numeric fields must receive localized input support');
+assert.match(appHtml,/var MIZAN_PALETTES=/,'User-selectable color palette registry missing');
+assert.match(appHtml,/purple:\{label:'بنفش'/,'Purple palette missing');
+assert.match(appHtml,/gold:\{label:'طلایی'/,'Gold palette missing');
+assert.match(appHtml,/gray:\{label:'خاکستری'/,'Gray palette missing');
+assert.match(appHtml,/brown:\{label:'قهوه‌ای'/,'Brown palette missing');
+assert.match(appHtml,/blue:\{label:'آبی'/,'Blue palette missing');
+assert.match(appHtml,/red:\{label:'قرمز'/,'Red palette missing');
+assert.match(appHtml,/cream:\{label:'کرم'/,'Cream palette missing');
+assert.match(appHtml,/function applyColorPalette\(name\)/,'Global palette application function missing');
+assert.match(appHtml,/Store\.setPalette\(selected\)/,'Palette selection must persist for the current user');
+assert.match(appHtml,/data-color-palette/,'Palette choices must be available in settings');
+assert.match(appHtml,/--mzn-pri/,'Parent navigation must receive the selected palette colors');
+assert.match(appHtml,/mizan-shell-v88/,'Service worker shell cache version must be refreshed');
 console.log('PWA manifest, install hooks, offline auth guard, precache assets, and public-key safety checks passed.');
