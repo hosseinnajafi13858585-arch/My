@@ -170,7 +170,7 @@ html.mzn-theme-nowruz .panel button{background:linear-gradient(120deg,#2f8058,#9
     if(!appearance||!appearance.colors)return;
     var c=appearance.colors,mode=appearance.theme==='dark'?'dark':'light';
     var keys=['pri','pri2','acc','bg','bg2','bg3','surf','surfs','surf2','bd','bds','tx','txm','txs','glass','th','pris'];
-    var safe={};keys.forEach(function(k){var value=c[k];if(typeof value==='string'&&/^(#[0-9a-f]{3,8}|rgba?\\([\\d\\s.,%]+\\))$/i.test(value))safe[k]=value;});
+    var safe={};keys.forEach(function(k){var value=c[k];if(typeof value==='string'&&/^(#[0-9a-f]{3,8}|rgba?\([\d\s.,%]+\))$/i.test(value))safe[k]=value;});
     if(!safe.pri||!safe.bg||!safe.tx)return;
     var hex=safe.pri.replace('#','');if(hex.length===3)hex=hex.split('').map(function(x){return x+x;}).join('');
     var n=parseInt(hex.slice(0,6),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;
