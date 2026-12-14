@@ -1,6 +1,6 @@
 'use strict';
-const SHELL_CACHE='mizan-shell-v89';
-const RUNTIME_CACHE='mizan-runtime-v89';
+const SHELL_CACHE='mizan-shell-v90';
+const RUNTIME_CACHE='mizan-runtime-v90';
 const SHELL_FILES=[
   './index.html',
   './index-1.html',
