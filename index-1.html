@@ -2983,5 +2983,55 @@ document.addEventListener('DOMContentLoaded',function(){
 },false);
 </script>
 <script src="./mizan-enhancements.js?v=63"></script>
+
+<script>
+(function(){
+  'use strict';
+  function normalizeDigits(value){
+    return String(value==null?'':value)
+      .replace(/[۰-۹٠-٩]/g,function(ch){
+        var p='۰۱۲۳۴۵۶۷۸۹'.indexOf(ch);
+        return String(p>=0?p:'٠١٢٣٤٥٦٧٨٩'.indexOf(ch));
+      })
+      .replace(/[٫٬،,]/g,function(ch){return ch==='٫'?'.':'';})
+      .replace(/[−﹣－]/g,'-')
+      .replace(/[\u00a0\u202f\s]/g,'');
+  }
+  function prepare(root){
+    var fields=[];
+    if(root&&root.matches&&root.matches('input[type="number"]'))fields.push(root);
+    if(root&&root.querySelectorAll)fields=fields.concat(Array.prototype.slice.call(root.querySelectorAll('input[type="number"]')));
+    fields.forEach(function(input){
+      input.setAttribute('data-mizan-numeric','true');
+      input.setAttribute('inputmode',input.step&&input.step!=='1'?'decimal':'numeric');
+      input.setAttribute('autocomplete','off');
+      input.type='text';
+    });
+  }
+  window.MizanNormalizeDigits=normalizeDigits;
+  prepare(document);
+  document.addEventListener('input',function(event){
+    var input=event.target;
+    if(!input||input.tagName!=='INPUT')return;
+    if(input.getAttribute('data-mizan-numeric')!=='true'&&input.type!=='number')return;
+    var old=input.value,start=input.selectionStart,end=input.selectionEnd,next=normalizeDigits(old);
+    if(next!==old){
+      var before=normalizeDigits(old.slice(0,start==null?old.length:start));
+      input.value=next;
+      try{var pos=before.length;input.setSelectionRange(pos,pos);}catch(_){}
+    }
+  },true);
+  document.addEventListener('focusin',function(event){
+    var input=event.target;
+    if(input&&input.tagName==='INPUT'&&input.type==='number')prepare(input);
+  },true);
+  if(window.MutationObserver){
+    var observer=new MutationObserver(function(records){
+      records.forEach(function(record){Array.prototype.forEach.call(record.addedNodes,function(node){if(node.nodeType===1)prepare(node);});});
+    });
+    observer.observe(document.documentElement,{childList:true,subtree:true});
+  }
+})();
+</script>
 </body>
 </html>
