@@ -172,7 +172,7 @@ try{
   await globalDay.click();
   const selectedObservance=await appFrame.locator('#mzn-cal-events').innerText();
   if(!selectedObservance.includes('روز جهانی'))throw new Error('Selecting a Solar Hijri calendar date did not show its international observance');
-  await appFrame.locator('#app').evaluate(()=>window.App.navigate('today'));
+  await appFrame.locator('#app').evaluate(()=>window.App.navigate('dashboard'));
   const dashboardLastCard=await appFrame.locator('#app .mzn-dashboard').evaluate(node=>node.lastElementChild&&node.lastElementChild.id);
   if(dashboardLastCard!=='mzn-salary-forecast')throw new Error('Salary forecast must be the final item on the home dashboard; last item is '+dashboardLastCard);
   const attendancePromptCount=await appFrame.locator('#mzn-att-hours').count();
