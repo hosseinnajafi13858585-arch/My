@@ -231,6 +231,7 @@ try{
   for(const [trigger,save,cancel] of monthAddCases){
     await appFrame.locator('#'+trigger).click();
     await appFrame.locator(save).waitFor({state:'visible',timeout:10000});
+    if(trigger==='add-leaves'){const leaveTypes=await appFrame.locator('#lf-tp option').evaluateAll(nodes=>nodes.map(node=>node.value));if(leaveTypes.join(',')!=='full,hourly')throw new Error('New leave form must offer only full-day and hourly leave: '+leaveTypes.join(','));}
     await appFrame.locator(cancel).click();
     await appFrame.locator(save).waitFor({state:'detached',timeout:10000});
   }
