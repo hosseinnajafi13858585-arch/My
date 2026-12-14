@@ -125,7 +125,7 @@ try{
   if(visibleButtons<5)throw new Error('Core dashboard controls did not render');
   const pageSections=await appFrame.locator('#page-content > *').count();
   if(pageSections<1) throw new Error('Offline dashboard content did not render');
-  const routes=['weather','today','months','month-detail','reminders','records','finance','achievements','settings','users','audit','dashboard','market','documents','assistant','reminders-db','calendar','more'];
+  const routes=['weather','today','months','month-detail','reminders','records','finance','achievements','settings','users','audit','dashboard','market','documents','reminders-db','calendar','compare','behavior','more'];
   for(const route of routes){
     await appFrame.locator('#app').evaluate((el,name)=>window.App.navigate(name),route);
     const sectionCount=await appFrame.locator('#page-content').evaluate(el=>el.children.length);
@@ -352,6 +352,17 @@ try{
   await appFrame.locator('#app').evaluate(()=>window.App.navigate('settings'));
   await appFrame.locator('#stor-body').waitFor({state:'visible'});
   await appFrame.locator('#stor-body').getByText('داده‌های محلی میزان',{exact:true}).waitFor({state:'visible',timeout:10000});
+  const paletteBefore=await appFrame.locator('#app').evaluate(()=>window.Store.getPalette());
+  for(const palette of ['emerald','purple','gold','gray','brown','blue','red','cream']){
+    const choice=appFrame.locator('.mzn-palette-choice[data-color-palette="'+palette+'"]');
+    await choice.click();
+    const active=await appFrame.locator('#app').evaluate((el,key)=>document.documentElement.getAttribute('data-palette')===key&&window.Store.getPalette()===key,key=>key,palette);
+    if(!active)throw new Error('Palette did not apply or persist: '+palette);
+    await page.waitForFunction(key=>document.documentElement.getAttribute('data-palette')===key,palette,{timeout:5000});
+    if(await choice.getAttribute('aria-pressed')!=='true')throw new Error('Palette selection state did not update: '+palette);
+  }
+  await appFrame.locator('.mzn-palette-choice[data-color-palette="'+paletteBefore+'"]').click();
+  await page.waitForFunction(key=>document.documentElement.getAttribute('data-palette')===key,paletteBefore,{timeout:5000});
   await appFrame.locator('#stor-ref').click();
   await appFrame.locator('#stor-body').getByText('کش‌های برنامه',{exact:true}).waitFor({state:'visible',timeout:10000});
   await page.locator('.global-nav .nav-tab[data-page="more"]').click();
