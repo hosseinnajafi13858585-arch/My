@@ -185,5 +185,9 @@ assert.match(appHtml,/function applyColorPalette\(name\)/,'Global palette applic
 assert.match(appHtml,/Store\.setPalette\(selected\)/,'Palette selection must persist for the current user');
 assert.match(appHtml,/data-color-palette/,'Palette choices must be available in settings');
 assert.match(appHtml,/--mzn-pri/,'Parent navigation must receive the selected palette colors');
-assert.match(sw,/mizan-shell-v89/,'Service worker shell cache version must be refreshed');
+assert.match(sw,/mizan-shell-v90/,'Service worker shell cache version must be refreshed');
+assert.match(entryHtml,/function applyShellAppearance\\(appearance\\)/,'Login shell must accept the selected account palette');
+assert.match(entryHtml,/mizan-shell-appearance/,'Login shell must restore the selected palette before authentication');
+assert.match(entryHtml,/type:'mizan-appearance'/,'Login shell must receive live palette updates from the app');
+assert.match(appHtml,/type:'mizan-appearance'/,'App must publish its active palette and light/dark mode to the login shell');
 console.log('PWA manifest, install hooks, offline auth guard, precache assets, and public-key safety checks passed.');
