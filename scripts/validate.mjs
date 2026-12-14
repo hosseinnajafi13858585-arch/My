@@ -50,7 +50,7 @@ assert.match(read('index.html'),/auth\.getSession\(\)/,'Offline entry must requi
 assert.match(read('index.html'),/beforeinstallprompt/,'Android install prompt handler missing');
 assert.match(read('index.html'),/apple-mobile-web-app-capable/,'iOS web app metadata missing');
 assert.match(read('index-1.html'),/mizan-premium-motion-v1/,'App motion layer missing');
-assert.match(read('index-1.html'),/mizan-enhancements\.js\?v=64/,'Enhancement cache version mismatch');
+assert.match(read('index-1.html'),/mizan-enhancements\.js\?v=65/,'Enhancement cache version mismatch');
 const appHtml=read('index-1.html');
 const ext=read('mizan-enhancements.js');
 assert.ok(ext.includes('window.MizanWeatherPrecipitation=weatherPrecipitation')&&ext.includes('precipitation_type')&&ext.includes('snowfall_sum')&&ext.includes('بارش روزهای آینده'),'Weather must render explicit rain/snow forecast');
@@ -185,7 +185,7 @@ assert.match(appHtml,/function applyColorPalette\(name\)/,'Global palette applic
 assert.match(appHtml,/Store\.setPalette\(selected\)/,'Palette selection must persist for the current user');
 assert.match(appHtml,/data-color-palette/,'Palette choices must be available in settings');
 assert.match(appHtml,/--mzn-pri/,'Parent navigation must receive the selected palette colors');
-assert.match(sw,/mizan-shell-v90/,'Service worker shell cache version must be refreshed');
+assert.match(sw,/mizan-shell-v91/,'Service worker shell cache version must be refreshed');
 assert.ok(read('index.html').includes('function applyShellAppearance(appearance)'),'Login shell must accept the selected account palette');
 assert.ok(read('index.html').includes("setAttribute('data-palette'"),'Login shell must keep seasonal styles from overriding the selected palette');
 assert.ok(read('mizan-enhancements.js').includes("!root.hasAttribute('data-palette')"),'Seasonal theme must not override a user-selected palette');
