@@ -166,6 +166,27 @@ html.mzn-theme-nowruz .panel button{background:linear-gradient(120deg,#2f8058,#9
   var SUPABASE_KEY='sb_publishable_48l_e94YWetezy99KDGqWQ_uGj7sf9i';
   var client=null,owner=null,ownerUsername='owner',visibleUsername='owner',displayName='owner',syncTimer=null,lastSignature='',lastSyncedPayload=null,busy=false,mode='login';
   var gate=document.getElementById('gate'),workspace=document.getElementById('workspace'),form=document.getElementById('auth-form'),msg=document.getElementById('msg'),signupBtn=document.getElementById('signup'),forgotBtn=document.getElementById('forgot'),submitBtn=document.getElementById('submit'),resendBtn=document.getElementById('resend-confirm');
+  function applyShellAppearance(appearance){
+    if(!appearance||!appearance.colors)return;
+    var c=appearance.colors,mode=appearance.theme==='dark'?'dark':'light';
+    var keys=['pri','pri2','acc','bg','bg2','bg3','surf','surfs','surf2','bd','bds','tx','txm','txs','glass','th','pris'];
+    var safe={};keys.forEach(function(k){var value=c[k];if(typeof value==='string'&&/^(#[0-9a-f]{3,8}|rgba?\\([\\d\\s.,%]+\\))$/i.test(value))safe[k]=value;});
+    if(!safe.pri||!safe.bg||!safe.tx)return;
+    var hex=safe.pri.replace('#','');if(hex.length===3)hex=hex.split('').map(function(x){return x+x;}).join('');
+    var n=parseInt(hex.slice(0,6),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+    var luminance=(.2126*r+.7152*g+.0722*b)/255,buttonText=luminance>.62?'#172018':'#ffffff';
+    var css=':root{color-scheme:'+mode+';--shell-pri:'+safe.pri+';--shell-pri2:'+(safe.pri2||safe.pri)+';--shell-acc:'+(safe.acc||safe.pri)+';--shell-bg:'+safe.bg+';--shell-bg2:'+(safe.bg2||safe.bg)+';--shell-bg3:'+(safe.bg3||safe.bg)+';--shell-surf:'+(safe.surf||safe.bg)+';--shell-surfs:'+(safe.surfs||safe.bg)+';--shell-surf2:'+(safe.surf2||safe.bg2||safe.bg)+';--shell-bd:'+(safe.bd||'rgba(0,0,0,.14)')+';--shell-tx:'+safe.tx+';--shell-txm:'+(safe.txm||safe.tx)+';--shell-glass:'+(safe.glass||safe.bg)+';--shell-button-text:'+buttonText+'}'+
+      'body{background:radial-gradient(ellipse at 12% 8%,'+(safe.pris||safe.th||'transparent')+',transparent 38%),radial-gradient(ellipse at 88% 92%,'+(safe.th||'transparent')+',transparent 35%),var(--shell-bg)!important;color:var(--shell-tx)!important}'+
+      '.panel{background:var(--shell-glass)!important;border-color:var(--shell-bd)!important;color:var(--shell-tx)!important;box-shadow:0 26px 75px rgba(0,0,0,'+(mode==='dark'?'.34':'.12')+')!important}'+
+      '.sub{color:var(--shell-txm)!important}label{color:var(--shell-txm)!important}input{background:var(--shell-surfs)!important;border-color:var(--shell-bd)!important;color:var(--shell-tx)!important}input:focus{border-color:var(--shell-pri)!important;box-shadow:0 0 0 4px '+(safe.pris||'rgba(0,0,0,.1)')+'!important}'+
+      '.primary{background:linear-gradient(120deg,var(--shell-pri2),var(--shell-pri),var(--shell-acc))!important;color:var(--shell-button-text)!important;box-shadow:0 10px 24px '+(safe.pris||'rgba(0,0,0,.12)')+'!important}'+
+      '.secondary{background:var(--shell-surf2)!important;border-color:var(--shell-bd)!important;color:var(--shell-tx)!important}.link{color:var(--shell-pri)!important}'+
+      '.top{background:var(--shell-glass)!important;color:var(--shell-txm)!important;border-color:var(--shell-bd)!important}#appframe{background:var(--shell-bg)!important}';
+    var style=document.getElementById('mizan-shell-palette-style');if(!style){style=document.createElement('style');style.id='mizan-shell-palette-style';document.head.appendChild(style);}style.textContent=css;
+    var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=safe.pri;
+  }
+  try{var savedAppearance=JSON.parse(localStorage.getItem('mizan-shell-appearance')||'null');if(savedAppearance)applyShellAppearance(savedAppearance);}catch(e){}
+  window.addEventListener('message',function(event){if(event.origin!==location.origin||!event.data||event.data.type!=='mizan-appearance')return;try{var appearance={palette:String(event.data.palette||''),theme:event.data.theme==='dark'?'dark':'light',colors:event.data.colors};applyShellAppearance(appearance);localStorage.setItem('mizan-shell-appearance',JSON.stringify(appearance));}catch(e){}});
   function supa(){if(!client){if(!window.supabase)throw new Error('کتابخانه اتصال بارگذاری نشد؛ اینترنت را بررسی کن.');client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,experimental:{passkey:true}}});}return client;}
   function say(s,good){msg.textContent=s||'';msg.style.color=good?'#86efac':'#fbbf24';}
   var emailInput=document.getElementById('email'),passwordInput=document.getElementById('password'),rememberEmail=document.getElementById('remember-email');
