@@ -730,6 +730,15 @@ html.mzn-theme-christmas body{background:radial-gradient(ellipse at 10% 0%,rgba(
 .fin-summary-installment{background:rgba(148,163,184,.14)!important;border-color:rgba(148,163,184,.42)!important}
 .mzn-reminder-row{background:rgba(234,179,8,.10)!important;border-color:rgba(234,179,8,.36)!important}
 @media(prefers-color-scheme:dark){.reminder-item,.mzn-reminder-row{background:rgba(234,179,8,.13)!important}.fin-row.fin-debt{background:rgba(239,68,68,.13)!important}.fin-row.fin-installment{background:rgba(148,163,184,.16)!important}}
+/* User-selectable complete color palettes */
+.mzn-palette-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:14px var(--sp3) 8px}
+.mzn-palette-choice{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:84px;padding:10px 5px;border:1px solid var(--bd);border-radius:15px;background:var(--surf2);color:var(--txm);font:600 10px var(--font);transition:var(--tr)}
+.mzn-palette-choice.selected{border:2px solid var(--pri);background:var(--pris);color:var(--pri);box-shadow:0 0 0 3px var(--pris)}
+.mzn-palette-swatch{display:block;width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--swatch-a) 0 52%,var(--swatch-b) 52% 100%);border:3px solid var(--surf);box-shadow:0 0 0 1px var(--bd),0 4px 10px rgba(0,0,0,.1)}
+.mzn-palette-check{position:absolute;top:7px;left:8px;font-size:12px;color:var(--pri);font-weight:900}
+.mzn-palette-note{padding:2px var(--sp3) 13px;color:var(--txs);font-size:10px;line-height:1.9}
+.mzn-palette-section .settings-row{border-top:1px solid var(--bd)}
+@media(max-width:390px){.mzn-palette-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.mzn-palette-choice{min-height:78px;padding:8px 3px}.mzn-palette-swatch{width:34px;height:34px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <style>
@@ -1034,6 +1043,8 @@ var Store=(function(){
   function saveSettings(s,u){LS.setJ(settingsKey(u),s);}
   function getTheme(u){return LS.get(userPfx(u)+'theme',LS.get(G+'theme','light'));}
   function setTheme(t,u){LS.set(userPfx(u||_activeUser()||'')+'theme',t);}
+  function getPalette(u){var p=LS.get(userPfx(u||_activeUser()||'')+'colorPalette','emerald');return MIZAN_PALETTES[p]?p:'emerald';}
+  function setPalette(p,u){if(MIZAN_PALETTES[p])LS.set(userPfx(u||_activeUser()||'')+'colorPalette',p);}
   function loadAux(name,u){return LS.getJ(userPfx(u)+name,[]);}
   function saveAux(name,data,u){LS.setJ(userPfx(u)+name,data);}
   function auxKey(name,u){return userPfx(u)+name;}
@@ -1075,12 +1086,42 @@ var Store=(function(){
   }
   return{userPfx:userPfx,mkey:mkey,blank:blank,loadMonth:loadMonth,saveMonth:saveMonth,settleMonth:settleMonth,isMonthSettled:isMonthSettled,deleteMonth:deleteMonth,
     settingsKey:settingsKey,loadSettings:loadSettings,saveSettings:saveSettings,
-    getTheme:getTheme,setTheme:setTheme,
+    getTheme:getTheme,setTheme:setTheme,getPalette:getPalette,setPalette:setPalette,
     loadAux:loadAux,saveAux:saveAux,auxKey:auxKey,
     uid:uid,storageSize:storageSize,userStorageSize:userStorageSize,deleteUserData:deleteUserData,
     exportAll:exportAll,importAll:importAll,migrateToUserNamespace:migrateToUserNamespace,
     G:G,VER:VER};
 })();
+</script>
+<script>
+var MIZAN_PALETTES={
+  emerald:{label:'سبز زمردی',light:{pri:'#236b4d',pri2:'#347e5d',acc:'#9b9c70',bg:'#f3f2e9',bg2:'#e8ede2',bg3:'#faf8f0',surf:'rgba(255,255,255,.76)',surfs:'#fffdf7',surf2:'rgba(235,240,229,.72)',bd:'rgba(44,78,57,.14)',bds:'rgba(44,78,57,.22)',tx:'#20372b',txm:'#627568',txs:'#89988c',glass:'rgba(250,250,242,.82)',th:'rgba(54,125,88,.08)',pris:'rgba(45,125,88,.14)'},dark:{pri:'#91c6a6',pri2:'#b1d8bd',acc:'#c5c99a',bg:'#101b16',bg2:'#17251e',bg3:'#202d25',surf:'rgba(30,48,38,.84)',surfs:'#1a2a21',surf2:'rgba(43,63,50,.72)',bd:'rgba(217,230,211,.14)',bds:'rgba(217,230,211,.22)',tx:'#f0f2e8',txm:'#bac8b8',txs:'#91a594',glass:'rgba(25,42,33,.84)',th:'rgba(145,198,166,.12)',pris:'rgba(145,198,166,.18)'}},
+  purple:{label:'بنفش',light:{pri:'#7652a8',pri2:'#5e3d91',acc:'#b99bd8',bg:'#f4f0fa',bg2:'#ebe3f5',bg3:'#faf7fd',surf:'rgba(255,255,255,.78)',surfs:'#fffaff',surf2:'rgba(238,230,247,.76)',bd:'rgba(91,61,132,.15)',bds:'rgba(91,61,132,.24)',tx:'#30213f',txm:'#6d5b7d',txs:'#9384a0',glass:'rgba(250,246,255,.84)',th:'rgba(118,82,168,.09)',pris:'rgba(118,82,168,.14)'},dark:{pri:'#c3a5ed',pri2:'#a985dc',acc:'#e0c3f4',bg:'#191326',bg2:'#241a35',bg3:'#302442',surf:'rgba(43,32,59,.86)',surfs:'#21182f',surf2:'rgba(58,44,77,.76)',bd:'rgba(215,195,239,.15)',bds:'rgba(215,195,239,.24)',tx:'#f4eefb',txm:'#cbbbdc',txs:'#a696b8',glass:'rgba(34,25,48,.86)',th:'rgba(195,165,237,.12)',pris:'rgba(195,165,237,.18)'}},
+  gold:{label:'طلایی',light:{pri:'#a87922',pri2:'#805817',acc:'#d2ad63',bg:'#f7f2e7',bg2:'#eee5d2',bg3:'#fcf8ef',surf:'rgba(255,255,255,.8)',surfs:'#fffdf7',surf2:'rgba(245,235,214,.78)',bd:'rgba(130,91,28,.16)',bds:'rgba(130,91,28,.25)',tx:'#3d2e16',txm:'#786342',txs:'#a18d6b',glass:'rgba(255,250,238,.86)',th:'rgba(168,121,34,.09)',pris:'rgba(168,121,34,.14)'},dark:{pri:'#e2bd73',pri2:'#c99b4d',acc:'#f0d9a5',bg:'#211b10',bg2:'#302515',bg3:'#3b2e1b',surf:'rgba(52,41,24,.86)',surfs:'#2a2115',surf2:'rgba(68,53,31,.76)',bd:'rgba(240,217,165,.16)',bds:'rgba(240,217,165,.25)',tx:'#fbf4e5',txm:'#d9c7a2',txs:'#b6a27c',glass:'rgba(43,33,19,.86)',th:'rgba(226,189,115,.12)',pris:'rgba(226,189,115,.18)'}},
+  gray:{label:'خاکستری',light:{pri:'#586779',pri2:'#3e4c5d',acc:'#9aa6b5',bg:'#eef1f4',bg2:'#e2e7ed',bg3:'#f8fafc',surf:'rgba(255,255,255,.82)',surfs:'#fff',surf2:'rgba(229,234,240,.78)',bd:'rgba(61,76,94,.15)',bds:'rgba(61,76,94,.24)',tx:'#202b38',txm:'#5d6b7b',txs:'#8995a3',glass:'rgba(248,250,252,.86)',th:'rgba(88,103,121,.09)',pris:'rgba(88,103,121,.14)'},dark:{pri:'#b4c1d0',pri2:'#8fa0b4',acc:'#d0d8e2',bg:'#14191f',bg2:'#1d252e',bg3:'#28323d',surf:'rgba(33,43,54,.88)',surfs:'#1b242d',surf2:'rgba(47,59,72,.78)',bd:'rgba(202,214,228,.15)',bds:'rgba(202,214,228,.24)',tx:'#f0f4f8',txm:'#c1ccd8',txs:'#95a3b2',glass:'rgba(26,35,45,.88)',th:'rgba(180,193,208,.12)',pris:'rgba(180,193,208,.18)'}},
+  brown:{label:'قهوه‌ای',light:{pri:'#875536',pri2:'#68402a',acc:'#bc9878',bg:'#f4eee8',bg2:'#eadfd4',bg3:'#faf6f1',surf:'rgba(255,255,255,.8)',surfs:'#fffaf5',surf2:'rgba(238,226,214,.78)',bd:'rgba(104,64,42,.15)',bds:'rgba(104,64,42,.24)',tx:'#35251b',txm:'#755b49',txs:'#9c8573',glass:'rgba(251,246,240,.86)',th:'rgba(135,85,54,.09)',pris:'rgba(135,85,54,.14)'},dark:{pri:'#d0a98a',pri2:'#b98763',acc:'#e4c6a8',bg:'#1d1511',bg2:'#2a1e17',bg3:'#38271d',surf:'rgba(49,35,27,.88)',surfs:'#271c16',surf2:'rgba(65,47,36,.78)',bd:'rgba(228,198,168,.15)',bds:'rgba(228,198,168,.24)',tx:'#f8eee5',txm:'#d5bca8',txs:'#ad927d',glass:'rgba(40,29,22,.88)',th:'rgba(208,169,138,.12)',pris:'rgba(208,169,138,.18)'}},
+  blue:{label:'آبی',light:{pri:'#286aab',pri2:'#1e548c',acc:'#83b4df',bg:'#edf4fa',bg2:'#dfeaf5',bg3:'#f7fbff',surf:'rgba(255,255,255,.82)',surfs:'#fff',surf2:'rgba(226,238,249,.78)',bd:'rgba(34,91,145,.15)',bds:'rgba(34,91,145,.24)',tx:'#1c3045',txm:'#55718c',txs:'#8197ac',glass:'rgba(246,251,255,.86)',th:'rgba(40,106,171,.09)',pris:'rgba(40,106,171,.14)'},dark:{pri:'#91c4f0',pri2:'#6da9df',acc:'#b5d8f5',bg:'#101b2a',bg2:'#17263a',bg3:'#20334b',surf:'rgba(25,42,63,.88)',surfs:'#17263a',surf2:'rgba(38,59,83,.78)',bd:'rgba(181,216,245,.15)',bds:'rgba(181,216,245,.24)',tx:'#edf6ff',txm:'#bfd6eb',txs:'#91abc4',glass:'rgba(20,34,52,.88)',th:'rgba(145,196,240,.12)',pris:'rgba(145,196,240,.18)'}},
+  red:{label:'قرمز',light:{pri:'#b44750',pri2:'#91363e',acc:'#d88b91',bg:'#f8eff0',bg2:'#f0e1e3',bg3:'#fff8f8',surf:'rgba(255,255,255,.82)',surfs:'#fff',surf2:'rgba(246,229,231,.78)',bd:'rgba(145,54,62,.15)',bds:'rgba(145,54,62,.24)',tx:'#3e2024',txm:'#80565a',txs:'#a17a7e',glass:'rgba(255,248,249,.86)',th:'rgba(180,71,80,.09)',pris:'rgba(180,71,80,.14)'},dark:{pri:'#e6a0a5',pri2:'#cf777f',acc:'#f0c1c4',bg:'#211417',bg2:'#301c20',bg3:'#3c252a',surf:'rgba(55,32,37,.88)',surfs:'#2c1b20',surf2:'rgba(72,44,50,.78)',bd:'rgba(240,193,196,.15)',bds:'rgba(240,193,196,.24)',tx:'#fff0f1',txm:'#e0c0c3',txs:'#b99a9d',glass:'rgba(43,25,29,.88)',th:'rgba(230,160,165,.12)',pris:'rgba(230,160,165,.18)'}},
+  cream:{label:'کرم',light:{pri:'#8b7959',pri2:'#6f5f45',acc:'#c8b99a',bg:'#f6f1e7',bg2:'#ece4d5',bg3:'#fcf9f1',surf:'rgba(255,255,255,.82)',surfs:'#fffdf8',surf2:'rgba(240,232,216,.78)',bd:'rgba(111,95,69,.15)',bds:'rgba(111,95,69,.24)',tx:'#342e23',txm:'#786f5d',txs:'#9d947f',glass:'rgba(252,248,239,.88)',th:'rgba(139,121,89,.09)',pris:'rgba(139,121,89,.14)'},dark:{pri:'#d6c5a1',pri2:'#bba47a',acc:'#eadfc8',bg:'#1e1b15',bg2:'#2c271e',bg3:'#383126',surf:'rgba(50,44,33,.88)',surfs:'#282319',surf2:'rgba(66,58,43,.78)',bd:'rgba(234,223,200,.15)',bds:'rgba(234,223,200,.24)',tx:'#f8f3e8',txm:'#d5cbb5',txs:'#aea38d',glass:'rgba(42,37,28,.88)',th:'rgba(214,197,161,.12)',pris:'rgba(214,197,161,.18)'}}
+};
+function applyColorPalette(name){
+  var palette=MIZAN_PALETTES[name]||MIZAN_PALETTES.emerald,mode=Store.getTheme()==='dark'?'dark':'light',colors=palette[mode],root=document.documentElement;
+  root.setAttribute('data-palette',name in MIZAN_PALETTES?name:'emerald');
+  var vars=Object.keys(colors).map(function(k){return'--'+k+':'+colors[k]+'!important'}).join(';');
+  var css='html[data-palette="'+(name in MIZAN_PALETTES?name:'emerald')+'"][data-theme="'+mode+'"]{'+vars+'}'+
+    'html[data-palette] body{background:radial-gradient(ellipse at 12% 4%,color-mix(in srgb,var(--pri) 13%,transparent),transparent 38%),radial-gradient(ellipse at 88% 92%,color-mix(in srgb,var(--acc) 14%,transparent),transparent 34%),var(--bg)!important}'+
+    'html[data-palette] #splash,html[data-palette] #auth-wrapper{background:linear-gradient(135deg,var(--bg2),var(--bg),var(--bg3))!important}'+
+    'html[data-palette] .today-hero,html[data-palette] .mzn-hero-balance{background:linear-gradient(120deg,var(--pri2),var(--pri),var(--acc))!important}'+
+    'html[data-palette] .btn-primary,html[data-palette] .auth-btn,html[data-palette] .brand-logo,html[data-palette] .auth-logo{background:linear-gradient(120deg,var(--pri2),var(--pri),var(--acc))!important}'+
+    'html[data-palette] .mzn-bars i,html[data-palette] .mzn-progress i,html[data-palette] .mzn-goal-progress i,html[data-palette] .mzn-compare-track i,html[data-palette] .pb-fill{background:linear-gradient(90deg,var(--pri2),var(--pri),var(--acc))!important}'+
+    'html[data-palette] .mzn-card-top svg,html[data-palette] .sec-hd svg,html[data-palette] .settings-sec-hd svg,html[data-palette] .mzn-list-icon,html[data-palette] .mzn-doc-icon,html[data-palette] .mzn-more-item>span{color:var(--pri)!important}'+
+    'html[data-palette] .ib:hover,html[data-palette] .btn-ghost:hover,html[data-palette] .mzn-text-btn{color:var(--pri)!important;border-color:var(--pri)}'+
+    'html[data-palette] .mzn-week-bars b,html[data-palette] .mzn-dot-exp{background:var(--acc)!important}'+
+    'html[data-palette] .nav-tab.active{background:linear-gradient(135deg,var(--pri2),var(--pri),var(--acc))!important}';
+  var style=document.getElementById('mizan-color-palette-style');if(!style){style=document.createElement('style');style.id='mizan-color-palette-style';document.head.appendChild(style);}style.textContent=css;
+  var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=colors.pri;
+  try{var pd=window.parent.document;pd.querySelectorAll('.global-nav').forEach(function(nav){nav.dataset.palette=name;nav.style.setProperty('--mzn-pri',colors.pri);nav.style.setProperty('--mzn-pri2',colors.pri2);nav.style.setProperty('--mzn-acc',colors.acc);nav.style.setProperty('--mzn-glass',colors.glass);nav.style.setProperty('--mzn-bd',colors.bd);nav.style.setProperty('--mzn-txm',colors.txm);});}catch(e){}
+}
 </script>
 <script>
 var Auth=(function(){
@@ -2300,7 +2341,9 @@ var UI=(function(){
     var tierSec=document.createElement('div');tierSec.className='settings-section';
     tierSec.innerHTML='<div class="settings-sec-hd">'+Icons.percent+'<span>مدیریت پورسانت</span><button class="btn btn-primary btn-sm" id="add-tier" style="margin-right:auto">'+Icons.plus+'<span>افزودن پورسانت جدید</span></button></div>'+tierRows;
     frag.appendChild(tierSec);
-    frag.appendChild(sec('ظاهر',Icons.sun,row('تم تاریک','تغییر حالت نمایش','<div class="toggle '+(Store.getTheme()==='dark'?'on':'')+'" id="tog-theme"><div class="knob"></div></div>')));
+    var paletteNames=Object.keys(MIZAN_PALETTES),paletteButtons=paletteNames.map(function(key){var p=MIZAN_PALETTES[key];return'<button type="button" class="mzn-palette-choice '+(Store.getPalette()===key?'selected':'')+'" data-color-palette="'+key+'" aria-label="انتخاب تم '+p.label+'" aria-pressed="'+(Store.getPalette()===key?'true':'false')+'"><span class="mzn-palette-swatch" style="--swatch-a:'+p.light.pri+';--swatch-b:'+p.light.acc+'"></span><span>'+p.label+'</span><span class="mzn-palette-check">'+(Store.getPalette()===key?'✓':'')+'</span></button>';}).join('');
+    var paletteSec=document.createElement('div');paletteSec.className='settings-section mzn-palette-section';paletteSec.innerHTML='<div class="settings-sec-hd">'+Icons.sun+'<span>رنگ‌بندی کامل سایت</span></div><div class="mzn-palette-grid">'+paletteButtons+'</div><p class="mzn-palette-note">رنگ پس‌زمینه، کارت‌ها، دکمه‌ها، آیکون‌ها، نمودارها و نوار پایین با انتخاب شما هماهنگ می‌شود. انتخاب شما فقط برای همین حساب ذخیره می‌شود.</p><div class="settings-row"><div class="sr-info"><div class="sr-lbl">حالت تاریک</div><div class="sr-sub">تغییر حالت روشن و تاریک</div></div><div class="sr-ctrl"><div class="toggle '+(Store.getTheme()==='dark'?'on':'')+'" id="tog-theme"><div class="knob"></div></div></div></div>';
+    frag.appendChild(paletteSec);
     frag.appendChild(sec('حساب‌های یادبود',Icons.user,row('پاک کردن تاریخچه ورود','حساب‌هایی که به یاد سپرده شده','<button class="btn btn-danger btn-sm" id="clear-rem-accs">'+Icons.trash+'<span>پاک کردن</span></button>')));
     if(Perms.isAdmin()){
       var us=document.createElement('div');us.className='settings-section';us.innerHTML='<div class="settings-sec-hd">'+Icons.users+'<span>مدیریت کاربران</span><button class="btn btn-primary btn-sm" id="go-users" style="margin-right:auto">'+Icons.users+'<span>پنل کاربران</span></button></div><div style="padding:10px var(--sp3);font-size:12px;color:var(--txs)">برای مدیریت و تأیید کاربران، پنل کاربران را باز کنید.</div>';frag.appendChild(us);
@@ -2318,6 +2361,7 @@ var UI=(function(){
       tierSecEl.querySelectorAll('[data-tier-up]').forEach(function(b){b.addEventListener('click',function(){App.moveTier(parseInt(b.dataset.tierUp,10),-1);});});
       tierSecEl.querySelectorAll('[data-tier-down]').forEach(function(b){b.addEventListener('click',function(){App.moveTier(parseInt(b.dataset.tierDown,10),1);});});
       var tog=document.getElementById('tog-theme');if(tog)tog.addEventListener('click',function(){App.toggleTheme();tog.classList.toggle('on');});
+      paletteSec.querySelectorAll('[data-color-palette]').forEach(function(button){button.addEventListener('click',function(){var selected=button.getAttribute('data-color-palette');Store.setPalette(selected);applyColorPalette(selected);paletteSec.querySelectorAll('[data-color-palette]').forEach(function(item){var active=item===button;item.classList.toggle('selected',active);item.setAttribute('aria-pressed',active?'true':'false');var check=item.querySelector('.mzn-palette-check');if(check)check.textContent=active?'✓':'';});Toast.success('تم رنگی '+MIZAN_PALETTES[selected].label+' فعال شد');});});
       var cra=document.getElementById('clear-rem-accs');if(cra)cra.addEventListener('click',function(){if(confirm('تمام حساب‌های یادبود پاک شوند؟')){RememberedAccounts.clear();Toast.success('پاک شد');}});
       var gu=document.getElementById('go-users');if(gu)gu.addEventListener('click',function(){App.navigate('users');});
       var exp=document.getElementById('exp-btn');if(exp)exp.addEventListener('click',function(){App.exportData();});
@@ -2687,13 +2731,13 @@ var App=(function(){
       appEl.appendChild(main);
       var footer=document.createElement('div');footer.className='footer no-print mizan-footer';footer.innerHTML='<span class="mizan-footer-brand" aria-label="نشان میزان"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H19a1 1 0 0 1 1 1v13H6a2 2 0 0 1-2-2V7.5Z"/><path d="M4 8h14.5A2.5 2.5 0 0 1 21 10.5V14h-5a2.5 2.5 0 0 1 0-5h4"/><path d="M16 11.5h.01"/></svg></span><span class="mizan-footer-meta">میزان · نسخه '+Store.VER+' · designed by hoseinnj</span>';
       appEl.appendChild(footer);
-      var globalNav=UI.navTabs(_state.page);globalNav.classList.add('global-nav');globalNav.dataset.theme=Store.getTheme()||'light';
+      var globalNav=UI.navTabs(_state.page);globalNav.classList.add('global-nav');globalNav.dataset.theme=Store.getTheme()||'light';globalNav.dataset.palette=Store.getPalette();
       try{
         var parentDoc=window.parent.document;
         var navStyle=parentDoc.getElementById('mizan-global-nav-style');
         if(!navStyle){
           navStyle=parentDoc.createElement('style');navStyle.id='mizan-global-nav-style';
-          navStyle.textContent='.global-nav.nav-tabs{position:fixed!important;z-index:2147483000!important;left:50%!important;right:auto!important;bottom:calc(9px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;width:min(620px,calc(100% - 20px))!important;margin:0!important;padding:7px!important;display:flex!important;flex-wrap:nowrap!important;gap:5px!important;overflow:visible!important;background:rgba(250,250,242,.78)!important;border:1px solid rgba(55,89,65,.16)!important;border-radius:24px!important;box-shadow:0 16px 42px rgba(35,65,46,.16),inset 0 1px 0 rgba(255,255,255,.72)!important;backdrop-filter:blur(28px) saturate(170%)!important;-webkit-backdrop-filter:blur(28px) saturate(170%)!important;direction:rtl!important}.global-nav .nav-tab{position:relative!important;display:flex!important;flex:1 1 0!important;min-width:0!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;gap:3px!important;padding:7px 4px!important;border:0!important;border-radius:17px!important;background:transparent!important;color:#65766a!important;font:600 10px/1.2 system-ui,sans-serif!important;white-space:nowrap!important}.global-nav .nav-tab.active{background:linear-gradient(135deg,#236b4d,#83a88a)!important;color:#fff!important;box-shadow:0 6px 18px rgba(35,107,77,.24)!important}.global-nav .nav-tab svg{display:block!important;width:19px!important;height:19px!important;max-width:none!important}.global-nav .nav-tab span{display:block!important;font-size:9px!important;line-height:1.2!important}.global-nav[data-theme=dark]{background:rgba(24,41,32,.86)!important;border-color:rgba(221,235,215,.16)!important;box-shadow:0 16px 42px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)!important}.global-nav[data-theme=dark] .nav-tab{color:#b7c8b8!important}.global-nav[data-theme=dark] .nav-tab.active{background:linear-gradient(135deg,#367c5c,#82aa8c)!important;color:#fff!important}@media(max-width:640px){.global-nav.nav-tabs{width:calc(100% - 18px)!important;bottom:calc(7px + env(safe-area-inset-bottom))!important;padding:6px!important;border-radius:21px!important}.global-nav .nav-tab{padding:7px 3px!important}.global-nav .nav-tab svg{width:18px!important;height:18px!important}.global-nav .nav-tab span{font-size:8px!important}}';
+          navStyle.textContent='.global-nav.nav-tabs{position:fixed!important;z-index:2147483000!important;left:50%!important;right:auto!important;bottom:calc(9px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;width:min(620px,calc(100% - 20px))!important;margin:0!important;padding:7px!important;display:flex!important;flex-wrap:nowrap!important;gap:5px!important;overflow:visible!important;background:var(--mzn-glass,rgba(250,250,242,.78))!important;border:1px solid var(--mzn-bd,rgba(55,89,65,.16))!important;border-radius:24px!important;box-shadow:0 16px 42px rgba(35,65,46,.16),inset 0 1px 0 rgba(255,255,255,.72)!important;backdrop-filter:blur(28px) saturate(170%)!important;-webkit-backdrop-filter:blur(28px) saturate(170%)!important;direction:rtl!important}.global-nav .nav-tab{position:relative!important;display:flex!important;flex:1 1 0!important;min-width:0!important;align-items:center!important;justify-content:center!important;flex-direction:column!important;gap:3px!important;padding:7px 4px!important;border:0!important;border-radius:17px!important;background:transparent!important;color:var(--mzn-txm,#65766a)!important;font:600 10px/1.2 system-ui,sans-serif!important;white-space:nowrap!important}.global-nav .nav-tab.active{background:linear-gradient(135deg,var(--mzn-pri2,#236b4d),var(--mzn-pri,#83a88a),var(--mzn-acc,#83a88a))!important;color:#fff!important;box-shadow:0 6px 18px rgba(35,107,77,.24)!important}.global-nav .nav-tab svg{display:block!important;width:19px!important;height:19px!important;max-width:none!important}.global-nav .nav-tab span{display:block!important;font-size:9px!important;line-height:1.2!important}.global-nav[data-theme=dark]{background:var(--mzn-glass,rgba(24,41,32,.86))!important;border-color:var(--mzn-bd,rgba(221,235,215,.16))!important;box-shadow:0 16px 42px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)!important}.global-nav[data-theme=dark] .nav-tab{color:var(--mzn-txm,#b7c8b8)!important}.global-nav[data-theme=dark] .nav-tab.active{background:linear-gradient(135deg,var(--mzn-pri2,#367c5c),var(--mzn-pri,#82aa8c),var(--mzn-acc,#82aa8c))!important;color:#fff!important}@media(max-width:640px){.global-nav.nav-tabs{width:calc(100% - 18px)!important;bottom:calc(7px + env(safe-area-inset-bottom))!important;padding:6px!important;border-radius:21px!important}.global-nav .nav-tab{padding:7px 3px!important}.global-nav .nav-tab svg{width:18px!important;height:18px!important}.global-nav .nav-tab span{font-size:8px!important}}';
           parentDoc.head.appendChild(navStyle);
         }
         parentDoc.body.appendChild(globalNav);
@@ -2782,7 +2826,7 @@ var App=(function(){
   }
   function refresh(){navigate(_state.page);}
   function updateBadge(){try{var n=Reminders.pendingCount();document.querySelectorAll('.bdot').forEach(function(b){b.textContent=n;b.style.display=n>0?'grid':'none';});}catch(e){}}
-  function toggleTheme(){var nt=Store.getTheme()==='dark'?'light':'dark';Store.setTheme(nt);document.documentElement.setAttribute('data-theme',nt);var btn=document.getElementById('tb-theme');if(btn)btn.innerHTML=nt==='dark'?Icons.sun:Icons.moon;try{window.parent.document.querySelectorAll('.global-nav').forEach(function(n){n.dataset.theme=nt;});}catch(e){}}
+  function toggleTheme(){var nt=Store.getTheme()==='dark'?'light':'dark';Store.setTheme(nt);document.documentElement.setAttribute('data-theme',nt);applyColorPalette(Store.getPalette());var btn=document.getElementById('tb-theme');if(btn)btn.innerHTML=nt==='dark'?Icons.sun:Icons.moon;try{window.parent.document.querySelectorAll('.global-nav').forEach(function(n){n.dataset.theme=nt;});}catch(e){}}
   function openMonth(y,mi){_state.year=y;_state.mi=mi;_state.page='month-detail';refresh();}
   function _startClock(){
     if(_clock)clearInterval(_clock);
@@ -2952,7 +2996,7 @@ var App=(function(){
     try{
       try{Auth.init();}catch(e){console.warn('Auth.init failed',e);}
       _state.today=Jalali.today();_state.year=_state.today[0];_state.mi=_state.today[1]-1;
-      try{document.documentElement.setAttribute('data-theme',Store.getTheme()||'light');}catch(e){}
+      try{document.documentElement.setAttribute('data-theme',Store.getTheme()||'light');applyColorPalette(Store.getPalette());}catch(e){}
       try{
         var users=Auth.getUsers();
         if(users.length>0){var su=Auth.getSuperUsername()||users[0].username;var mv=Store.migrateToUserNamespace(su);if(mv>0)console.log('[Migration] moved',mv,'keys to',su);}
