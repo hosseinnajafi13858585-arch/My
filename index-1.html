@@ -1115,6 +1115,7 @@ function applyColorPalette(name){
   var style=document.getElementById('mizan-color-palette-style');if(!style){style=document.createElement('style');style.id='mizan-color-palette-style';document.head.appendChild(style);}style.textContent=css;
   var meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=colors.pri;
   try{var pd=window.parent.document,pm=pd.querySelector('meta[name="theme-color"]');if(pm)pm.content=colors.pri;pd.querySelectorAll('.global-nav').forEach(function(nav){nav.dataset.palette=name;nav.style.setProperty('--mzn-pri',colors.pri);nav.style.setProperty('--mzn-pri2',colors.pri2);nav.style.setProperty('--mzn-acc',colors.acc);nav.style.setProperty('--mzn-glass',colors.glass);nav.style.setProperty('--mzn-bd',colors.bd);nav.style.setProperty('--mzn-txm',colors.txm);});}catch(e){}
+  try{window.parent.postMessage({type:'mizan-appearance',palette:name,theme:mode,colors:colors},location.origin);}catch(e){}
 }
 </script>
 <script>
