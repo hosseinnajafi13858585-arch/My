@@ -2742,6 +2742,7 @@ var App=(function(){
         }
         parentDoc.body.appendChild(globalNav);
       }catch(parentError){document.body.appendChild(globalNav);}
+      applyColorPalette(Store.getPalette());
       _bindTopbar();_startClock();
       try{Achievements.checkAll();}catch(e){}
     }catch(e){console.error('App.render error',e);}
