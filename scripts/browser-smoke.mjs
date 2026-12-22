@@ -154,7 +154,7 @@ try{
   if(!(await appFrame.locator('#mzn-unpaid-payroll').innerText()).includes('۱٬۲۳۴٬۵۶۷'))throw new Error('Final net salary was not rendered in the unsettled payroll card');
   await appFrame.locator('#app').evaluate(()=>window.Modal.close());
   await unpaidRow.click();
-  await appFrame.locator('#page-content').getByText('حقوق خالص نهایی',{exact:true}).waitFor({state:'visible',timeout:10000});
+  await appFrame.locator('#page-content').getByText('حقوق خالص نهایی',{exact:true}).first().waitFor({state:'visible',timeout:10000});
   await appFrame.locator('#app').evaluate(()=>window.App.navigate('dashboard'));
   const weatherClassification=await appFrame.locator('#app').evaluate(()=>{const f=window.MizanWeatherPrecipitation;if(typeof f!=='function')return null;return{snow:f(71,0,2,5,80),rain:f(61,1.2,0,1,70),mixed:f(61,1,.2,7,60),none:f(0,0,0,0,0)};});
   if(!weatherClassification||weatherClassification.snow.kind!=='snow'||weatherClassification.rain.kind!=='rain'||weatherClassification.mixed.kind!=='mixed'||weatherClassification.none.kind!=='none')throw new Error('Weather precipitation classifier misidentified rain, snow, mixed precipitation or dry weather');
