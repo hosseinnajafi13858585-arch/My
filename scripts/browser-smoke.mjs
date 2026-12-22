@@ -151,7 +151,7 @@ try{
   if(await unpaidRows.count()!==1)throw new Error('Home should show only the previous month that is not settled');
   const unpaidRow=unpaidRows.first();
   if(await unpaidRow.getAttribute('data-unpaid-year')!==String(unpaidPayrollSeed.openMonth.y)||await unpaidRow.getAttribute('data-unpaid-month')!==String(unpaidPayrollSeed.openMonth.m-1))throw new Error('Unsettled payroll month was not identified correctly');
-  if(!(await appFrame.locator('#mzn-unpaid-payroll').innerText()).includes('1٬234٬567'))throw new Error('Final net salary was not rendered in the unsettled payroll card');
+  if(!(await appFrame.locator('#mzn-unpaid-payroll').innerText()).includes('۱٬۲۳۴٬۵۶۷'))throw new Error('Final net salary was not rendered in the unsettled payroll card');
   await unpaidRow.click();
   await appFrame.locator('#page-content').getByText('حقوق خالص نهایی',{exact:true}).waitFor({state:'visible',timeout:10000});
   await appFrame.locator('#app').evaluate(()=>window.App.navigate('dashboard'));
