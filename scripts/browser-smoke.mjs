@@ -135,6 +135,26 @@ try{
     const mobileRouteOverflow=await appFrame.locator('html').evaluate(el=>el.scrollWidth>el.clientWidth+1);
     if(mobileRouteOverflow)throw new Error('Horizontal overflow on mobile route: '+route);
   }
+  const unpaidPayrollSeed=await appFrame.locator('#app').evaluate(()=>{
+    const now=Jalali.today();
+    const previous=(y,m)=>m===1?{y:y-1,m:12}:{y:y,m:m-1};
+    const openMonth=previous(now[0],now[1]),settledMonth=previous(openMonth.y,openMonth.m);
+    const openData=Store.blank();openData.fixedSalary=1234567;openData.hourlyRate=0;openData.hours.push({date:Jalali.fmt(openMonth.y,openMonth.m,1),hours:1});
+    const settledData=Store.blank();settledData.fixedSalary=7654321;settledData.hourlyRate=0;settledData.hours.push({date:Jalali.fmt(settledMonth.y,settledMonth.m,1),hours:1});
+    const openSaved=Store.saveMonth(openMonth.y,openMonth.m-1,openData),settledSaved=Store.saveMonth(settledMonth.y,settledMonth.m-1,settledData),settled=Store.settleMonth(settledMonth.y,settledMonth.m-1);
+    App.navigate('dashboard');
+    return{openSaved,settledSaved,settled,openMonth};
+  });
+  if(!unpaidPayrollSeed.openSaved||!unpaidPayrollSeed.settledSaved||!unpaidPayrollSeed.settled)throw new Error('Unsettled payroll test data could not be prepared');
+  await appFrame.locator('#mzn-unpaid-payroll').waitFor({state:'visible',timeout:10000});
+  const unpaidRows=appFrame.locator('#mzn-unpaid-payroll [data-unpaid-month]');
+  if(await unpaidRows.count()!==1)throw new Error('Home should show only the previous month that is not settled');
+  const unpaidRow=unpaidRows.first();
+  if(await unpaidRow.getAttribute('data-unpaid-year')!==String(unpaidPayrollSeed.openMonth.y)||await unpaidRow.getAttribute('data-unpaid-month')!==String(unpaidPayrollSeed.openMonth.m-1))throw new Error('Unsettled payroll month was not identified correctly');
+  if(!(await appFrame.locator('#mzn-unpaid-payroll').innerText()).includes('1٬234٬567'))throw new Error('Final net salary was not rendered in the unsettled payroll card');
+  await unpaidRow.click();
+  await appFrame.locator('#page-content').getByText('حقوق خالص نهایی',{exact:true}).waitFor({state:'visible',timeout:10000});
+  await appFrame.locator('#app').evaluate(()=>window.App.navigate('dashboard'));
   const weatherClassification=await appFrame.locator('#app').evaluate(()=>{const f=window.MizanWeatherPrecipitation;if(typeof f!=='function')return null;return{snow:f(71,0,2,5,80),rain:f(61,1.2,0,1,70),mixed:f(61,1,.2,7,60),none:f(0,0,0,0,0)};});
   if(!weatherClassification||weatherClassification.snow.kind!=='snow'||weatherClassification.rain.kind!=='rain'||weatherClassification.mixed.kind!=='mixed'||weatherClassification.none.kind!=='none')throw new Error('Weather precipitation classifier misidentified rain, snow, mixed precipitation or dry weather');
   await appFrame.locator('#app').evaluate(()=>window.App.navigate('today'));
