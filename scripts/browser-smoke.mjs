@@ -164,7 +164,8 @@ try{
   await appFrame.locator('#amr-copy').click();
   await appFrame.locator('#app').evaluate(()=>new Promise(resolve=>setTimeout(resolve,80)));
   const amrReport=await appFrame.locator('#app').evaluate(()=>window.__amrCopiedReport||'');
-  if(!amrReport.includes('روز ۱ |')||!amrReport.includes('روز ۳۱ |')||!amrReport.includes('مجموع کارکرد قبل از کسری')||!amrReport.includes('مجموع کارکرد بعد از کسری'))throw new Error('AMIR TIME copied report did not include every day and monthly totals');
+  const amrLastDay=await appFrame.locator('#app').evaluate(()=>Jalali.faDigits(Jalali.daysInMonth(...Jalali.today().slice(0,2))));
+  if(!amrReport.includes('روز ۱ |')||!amrReport.includes('روز '+amrLastDay+' |')||!amrReport.includes('مجموع کارکرد قبل از کسری')||!amrReport.includes('مجموع کارکرد بعد از کسری'))throw new Error('AMIR TIME copied report did not include every day and monthly totals');
   await appFrame.locator('[data-amr-day="1"]').click();
   await appFrame.locator('input[data-amr-field="entryHour"]').fill('10');
   await appFrame.locator('input[data-amr-field="entryMinute"]').fill('00');
@@ -173,6 +174,18 @@ try{
     return z&&z.textContent;
   });
   if(!amrValidation.includes('معتبر'))throw new Error('AMIR TIME valid-day status was not updated');
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.locator('#workspace').waitFor({state:'visible',timeout:20000});
+  const reloadedApp=page.frameLocator('#appframe');
+  await reloadedApp.locator('#page-content').waitFor({state:'attached',timeout:20000});
+  await reloadedApp.locator('#app').evaluate(()=>window.App.navigate('amir-hours'));
+  await reloadedApp.locator('.mzn-amir-hours').waitFor({state:'visible',timeout:10000});
+  await reloadedApp.locator('[data-amr-day="1"]').click();
+  if(await reloadedApp.locator('input[data-amr-field="entryHour"]').inputValue()!=='10'||await reloadedApp.locator('input[data-amr-field="exitHour"]').inputValue()!=='20'||await reloadedApp.locator('input[data-amr-field="exitMinute"]').inputValue()!=='30')throw new Error('AMIR TIME data did not persist after page refresh');
+  page.once('dialog',dialog=>dialog.accept());
+  await reloadedApp.locator('#amr-finalize').click();
+  await reloadedApp.locator('.amr-archive-row').waitFor({state:'visible',timeout:10000});
+  if(await reloadedApp.locator('#amr-finalize').count()!==0||await reloadedApp.locator('input[data-amr-field="entryHour"]').isEnabled())throw new Error('AMIR TIME finalized month was not locked as read-only');
   const unpaidPayrollSeed=await appFrame.locator('#app').evaluate(()=>{
     const now=Jalali.today();
     const previous=(y,m)=>m===1?{y:y-1,m:12}:{y:y,m:m-1};
