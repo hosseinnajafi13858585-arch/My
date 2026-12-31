@@ -50,7 +50,7 @@ assert.match(read('index.html'),/auth\.getSession\(\)/,'Offline entry must requi
 assert.match(read('index.html'),/beforeinstallprompt/,'Android install prompt handler missing');
 assert.match(read('index.html'),/apple-mobile-web-app-capable/,'iOS web app metadata missing');
 assert.match(read('index-1.html'),/mizan-premium-motion-v1/,'App motion layer missing');
-assert.match(read('index-1.html'),/mizan-enhancements\.js\?v=67/,'Enhancement cache version mismatch');
+assert.match(read('index-1.html'),/mizan-enhancements\.js\?v=68/,'Enhancement cache version mismatch');
 const appHtml=read('index-1.html');
 assert.ok(read('mizan-enhancements.js').includes("['amir-hours', 'محاسبه ساعت کاری امیر'")&&read('mizan-enhancements.js').includes('function renderAmirHours()')&&read('mizan-enhancements.js').includes("from('amir_time_months')")&&read('index-1.html').includes("case'amir-hours':return window.MizanEnhancements.amirHours();"),'AMIR TIME calculator, cloud persistence, and route must be registered');
 assert.ok(read('mizan-enhancements.js').includes('a>555?(a-540)*2:0')&&read('mizan-enhancements.js').includes("exitHour:x.exitHour==null?'21'"),'AMIR TIME late deduction formula and default exit time must remain exact');
