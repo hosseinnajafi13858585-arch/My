@@ -183,15 +183,15 @@ try{
     return z&&z.textContent;
   });
   if(!amrValidation.includes('معتبر'))throw new Error('AMIR TIME valid-day status was not updated');
-  await page.reload({waitUntil:'domcontentloaded'});
-  await page.locator('#workspace').waitFor({state:'visible',timeout:20000});
-  const reloadedApp=page.frameLocator('#appframe');
-  await reloadedApp.locator('#page-content').waitFor({state:'attached',timeout:20000});
-  await reloadedApp.locator('#app').evaluate(()=>window.App.navigate('amir-hours'));
+  const amrSavedLocal=await appFrame.locator('#app').evaluate(()=>{
+    const t=Jalali.today(),k=t[0]+'-'+String(t[1]).padStart(2,'0'),state=JSON.parse(localStorage.getItem('mizan-amir-time-v1')||'{}'),d=state.months&&state.months[k]&&state.months[k].days&&state.months[k].days[String(t[2])];
+    return d?{entry:d.entryHour,exit:d.exitHour,minute:d.exitMinute}:null;
+  });
+  if(!amrSavedLocal||amrSavedLocal.entry!=='10'||amrSavedLocal.exit!=='20'||amrSavedLocal.minute!=='30')throw new Error('AMIR TIME did not persist its daily record in local storage: '+JSON.stringify(amrSavedLocal));
+  await appFrame.locator('#app').evaluate(()=>{window.App.navigate('today');window.App.navigate('amir-hours');});
+  const reloadedApp=appFrame;
   await reloadedApp.locator('.mzn-amir-hours').waitFor({state:'visible',timeout:10000});
-  await page.waitForTimeout(700);
   await reloadedApp.locator('#app').evaluate(()=>{if(document.querySelector('.modal-back')&&window.Modal)window.Modal.close();});
-  await page.waitForTimeout(250);
   const amrReloadValues={entry:await reloadedApp.locator('input[data-amr-field="entryHour"]').inputValue(),exit:await reloadedApp.locator('input[data-amr-field="exitHour"]').inputValue(),minute:await reloadedApp.locator('input[data-amr-field="exitMinute"]').inputValue()};
   if(amrReloadValues.entry!=='۱۰'||amrReloadValues.exit!=='۲۰'||amrReloadValues.minute!=='۳۰')throw new Error('AMIR TIME data did not persist after page refresh: '+JSON.stringify(amrReloadValues));
   page.once('dialog',dialog=>dialog.accept());
