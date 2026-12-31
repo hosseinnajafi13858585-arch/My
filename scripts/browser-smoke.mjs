@@ -189,7 +189,9 @@ try{
   await reloadedApp.locator('#page-content').waitFor({state:'attached',timeout:20000});
   await reloadedApp.locator('#app').evaluate(()=>window.App.navigate('amir-hours'));
   await reloadedApp.locator('.mzn-amir-hours').waitFor({state:'visible',timeout:10000});
+  await page.waitForTimeout(700);
   await reloadedApp.locator('#app').evaluate(()=>{if(document.querySelector('.modal-back')&&window.Modal)window.Modal.close();});
+  await page.waitForTimeout(250);
   await reloadedApp.locator('[data-amr-day="1"]').click();
   if(await reloadedApp.locator('input[data-amr-field="entryHour"]').inputValue()!=='۱۰'||await reloadedApp.locator('input[data-amr-field="exitHour"]').inputValue()!=='۲۰'||await reloadedApp.locator('input[data-amr-field="exitMinute"]').inputValue()!=='۳۰')throw new Error('AMIR TIME data did not persist after page refresh');
   page.once('dialog',dialog=>dialog.accept());
