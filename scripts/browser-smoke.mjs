@@ -286,7 +286,7 @@ try{
     if(!automaticLeave)throw new Error('Attendance prompt did not register a full-day leave automatically');
   }
   const monthFixture=await appFrame.locator('#app').evaluate(()=>{
-    const year=1405,mi=8,month=mi+1,key=Store.mkey(year,mi),previous=localStorage.getItem(key),prevY=year,prevMi=mi-1,prevKey=Store.mkey(prevY,prevMi),prevOriginal=localStorage.getItem(prevKey);window.__mznMonthFixture={key,previous,prevKey,prevOriginal};
+    const year=1407,mi=8,month=mi+1,key=Store.mkey(year,mi),previous=localStorage.getItem(key),prevY=year,prevMi=mi-1,prevKey=Store.mkey(prevY,prevMi),prevOriginal=localStorage.getItem(prevKey);window.__mznMonthFixture={key,previous,prevKey,prevOriginal};
     const early=Jalali.fmt(year,month,1),late=Jalali.fmt(year,month,2),data=Store.blank();
     function pair(extra){return [{date:late,amount:200,notes:'late',hours:8,startTime:'10:00',endTime:'18:00',type:'full',reason:'late',...extra},{date:early,amount:100,notes:'early',hours:7,startTime:'09:00',endTime:'16:00',type:'full',reason:'early',...extra}];}
     data.hours=pair();data.websiteSales=pair();data.storeSales=pair();data.leaves=pair();data.expenses=pair();data.deductions=pair();data.benefits=pair();
@@ -328,7 +328,7 @@ try{
     await appFrame.locator(save).waitFor({state:'detached',timeout:10000});
   }
   const quotaSafety=await appFrame.locator('#app').evaluate(()=>{
-    const year=1405,mi=8,key=Store.mkey(year,mi),before=localStorage.getItem(key),originalSet=Storage.prototype.setItem,originalRemove=Storage.prototype.removeItem;
+    const year=1407,mi=8,key=Store.mkey(year,mi),before=localStorage.getItem(key),originalSet=Storage.prototype.setItem,originalRemove=Storage.prototype.removeItem;
     let saveResult,settleResult,deleteResult;
     Storage.prototype.setItem=function(k,v){if(k===key)throw new DOMException('Quota exceeded','QuotaExceededError');return originalSet.call(this,k,v);};
     try{saveResult=Store.saveMonth(year,mi,Object.assign(Store.loadMonth(year,mi),{fixedSalary:999999999}));settleResult=Store.settleMonth(year,mi);}finally{Storage.prototype.setItem=originalSet;}
@@ -356,7 +356,7 @@ try{
   await appFrame.locator('#md-settle').waitFor({state:'detached',timeout:10000});
   await appFrame.locator('#app').evaluate(()=>new Promise(resolve=>setTimeout(resolve,100)));
   const settlement=await appFrame.locator('#app').evaluate(()=>{
-    const year=1405,mi=8,locked=Store.isMonthSettled(year,mi),saved=Store.loadMonth(year,mi),stats=Payroll.compute(saved),changed=Object.assign({},saved,{fixedSalary:999999999});
+    const year=1407,mi=8,locked=Store.isMonthSettled(year,mi),saved=Store.loadMonth(year,mi),stats=Payroll.compute(saved),changed=Object.assign({},saved,{fixedSalary:999999999});
     const toolbars=[...document.querySelectorAll('#page-content .collapsible .toolbar')].map(el=>({text:el.innerText,buttons:[...el.querySelectorAll('button')].map(b=>({id:b.id,text:b.innerText,rects:b.getClientRects().length}))})),addButtons=[...document.querySelectorAll('#page-content .collapsible button[id^="add-"]')].map(b=>({id:b.id,text:b.innerText,rects:b.getClientRects().length,display:getComputedStyle(b).display,visibility:getComputedStyle(b).visibility}));return{locked,saveBlocked:Store.saveMonth(year,mi,changed)===false,deleteBlocked:Store.deleteMonth(year,mi)===false,snapshotNet:stats.netSalary,toolbarHidden:!addButtons.some(b=>b.rects>0)&&!toolbars.some(t=>t.buttons.some(b=>b.rects>0)),editHidden:!document.querySelector('table.dt button.ed'),settleHidden:!document.getElementById('md-settle')};
   });
   if(!settlement.locked||!settlement.saveBlocked||!settlement.deleteBlocked||!settlement.toolbarHidden||!settlement.editHidden||!settlement.settleHidden)throw new Error('Month settlement lock failed: '+JSON.stringify(settlement));
