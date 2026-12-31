@@ -768,6 +768,7 @@
     var items = [
       ['today', 'امروز و ثبت سریع', Icons.home, 'ساعت کار، فروش و ثبت روزانه'],
       ['months', 'ماه‌ها و گزارش حقوق', Icons.grid, 'گزارش ماهانه و سوابق'],
+      ['amir-hours', 'محاسبه ساعت کاری امیر', Icons.clock, ''],
       ['reminders', 'یادآوری‌های قبلی', Icons.bell, 'یادآورهای فعلی سایت'],
       ['reminders-db', 'یادآور هوشمند مالی', Icons.bellRing, 'سررسیدهای ابری و اعلان‌ها'],
       ['calendar', 'تقویم مالی شمسی', Icons.calendar, 'نمایش تمام سررسیدها'],
@@ -785,6 +786,10 @@
     }).join('') + '</div>';
     root.querySelectorAll('[data-page]').forEach(function (b) { b.onclick = function () { App.navigate(b.dataset.page); }; });
     return root;
+  }
+
+  function renderAmirHours() {
+    return el('mzn-page mzn-amir-hours', head('محاسبه ساعت کاری امیر', ''));
   }
 
   async function syncGoalToDatabase(goal) {
@@ -949,6 +954,7 @@
     reminders: renderReminders,
     calendar: renderCalendar,
     more: renderMore,
+    amirHours: renderAmirHours,
     compare: renderMonthlyCompare,
     behavior: renderBehaviorAlerts,
     weather: renderWeather,
