@@ -163,7 +163,7 @@ try{
   if(await appFrame.locator('.amr-daily-stat.red strong').innerText()!=='۰ ساعت و ۰ دقیقه')throw new Error('AMIR TIME disabled late deduction was not zero');
   await amrLateToggle.check();
   await appFrame.locator('input[data-amr-field="exitHour"]').fill('08');
-  if(!(await appFrame.locator('#amr-validation').innerText()).includes('خروج باید بعد از ورود'))throw new Error('AMIR TIME accepted exit before entry');
+  if(!(await appFrame.locator('#amr-validation').innerText()).includes('ساعت خروج باید بعد از ساعت ورود'))throw new Error('AMIR TIME accepted exit before entry');
   await appFrame.locator('input[data-amr-field="exitHour"]').fill('21');
   const amrMonthTotals=await appFrame.locator('#app').evaluate(()=>Object.fromEntries(['gross','deficit','net'].map(k=>[k,document.querySelector('[data-amr-total="'+k+'"]').textContent])));
   if(amrMonthTotals.gross!=='۲۲ ساعت و ۰ دقیقه'||amrMonthTotals.deficit!=='۳ ساعت و ۰ دقیقه'||amrMonthTotals.net!=='۱۹ ساعت و ۰ دقیقه')throw new Error('AMIR TIME monthly totals do not reconcile: '+JSON.stringify(amrMonthTotals));
