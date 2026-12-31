@@ -52,6 +52,7 @@ assert.match(read('index.html'),/apple-mobile-web-app-capable/,'iOS web app meta
 assert.match(read('index-1.html'),/mizan-premium-motion-v1/,'App motion layer missing');
 assert.match(read('index-1.html'),/mizan-enhancements\.js\?v=66/,'Enhancement cache version mismatch');
 const appHtml=read('index-1.html');
+assert.ok(read('mizan-enhancements.js').includes("['amir-hours', 'محاسبه ساعت کاری امیر'")&&read('mizan-enhancements.js').includes('function renderAmirHours()')&&read('index-1.html').includes("case'amir-hours':return window.MizanEnhancements.amirHours();"),'Amir work-hours placeholder page must be registered and visible from More');
 const ext=read('mizan-enhancements.js');
 assert.ok(ext.includes('window.MizanWeatherPrecipitation=weatherPrecipitation')&&ext.includes('precipitation_type')&&ext.includes('snowfall_sum')&&ext.includes('بارش روزهای آینده'),'Weather must render explicit rain/snow forecast');
 assert.ok(ext.includes('weatherDataCache')&&ext.includes('Date.now()-cached.savedAt<10*60*1000'),'Weather should reuse recent cached forecast data');
@@ -185,7 +186,7 @@ assert.match(appHtml,/function applyColorPalette\(name\)/,'Global palette applic
 assert.match(appHtml,/Store\.setPalette\(selected\)/,'Palette selection must persist for the current user');
 assert.match(appHtml,/data-color-palette/,'Palette choices must be available in settings');
 assert.match(appHtml,/--mzn-pri/,'Parent navigation must receive the selected palette colors');
-assert.match(sw,/mizan-shell-v93/,'Service worker shell cache version must be refreshed');
+assert.match(sw,/mizan-shell-v94/,'Service worker shell cache version must be refreshed');
 assert.ok(read('index.html').includes('function applyShellAppearance(appearance)'),'Login shell must accept the selected account palette');
 assert.ok(read('index.html').includes("setAttribute('data-palette'"),'Login shell must keep seasonal styles from overriding the selected palette');
 assert.ok(read('mizan-enhancements.js').includes("!root.hasAttribute('data-palette')"),'Seasonal theme must not override a user-selected palette');
