@@ -50,7 +50,7 @@ assert.match(read('index.html'),/auth\.getSession\(\)/,'Offline entry must requi
 assert.match(read('index.html'),/beforeinstallprompt/,'Android install prompt handler missing');
 assert.match(read('index.html'),/apple-mobile-web-app-capable/,'iOS web app metadata missing');
 assert.match(read('index-1.html'),/mizan-premium-motion-v1/,'App motion layer missing');
-assert.match(read('index-1.html'),/mizan-enhancements\.js\?v=66/,'Enhancement cache version mismatch');
+assert.match(read('index-1.html'),/mizan-enhancements\.js\?v=67/,'Enhancement cache version mismatch');
 const appHtml=read('index-1.html');
 assert.ok(read('mizan-enhancements.js').includes("['amir-hours', 'محاسبه ساعت کاری امیر'")&&read('mizan-enhancements.js').includes('function renderAmirHours()')&&read('index-1.html').includes("case'amir-hours':return window.MizanEnhancements.amirHours();"),'Amir work-hours placeholder page must be registered and visible from More');
 const ext=read('mizan-enhancements.js');
