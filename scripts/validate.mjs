@@ -50,7 +50,7 @@ assert.match(read('index.html'),/auth\.getSession\(\)/,'Offline entry must requi
 assert.match(read('index.html'),/beforeinstallprompt/,'Android install prompt handler missing');
 assert.match(read('index.html'),/apple-mobile-web-app-capable/,'iOS web app metadata missing');
 assert.match(read('index-1.html'),/mizan-premium-motion-v1/,'App motion layer missing');
-assert.match(read('index-1.html'),/mizan-enhancements\.js\?v=68/,'Enhancement cache version mismatch');
+assert.match(read('index-1.html'),/mizan-enhancements\.js\?v=69/,'Enhancement cache version mismatch');
 const appHtml=read('index-1.html');
 assert.ok(read('mizan-enhancements.js').includes("['amir-hours', 'محاسبه ساعت کاری امیر'")&&read('mizan-enhancements.js').includes('function renderAmirHours()')&&read('mizan-enhancements.js').includes("from('amir_time_months')")&&read('index-1.html').includes("case'amir-hours':return window.MizanEnhancements.amirHours();"),'AMIR TIME calculator, cloud persistence, and route must be registered');
 assert.ok(read('mizan-enhancements.js').includes('a>555?(a-540)*2:0')&&read('mizan-enhancements.js').includes("exitHour:x.exitHour==null?'21'"),'AMIR TIME late deduction formula and default exit time must remain exact');
@@ -187,7 +187,7 @@ assert.match(appHtml,/function applyColorPalette\(name\)/,'Global palette applic
 assert.match(appHtml,/Store\.setPalette\(selected\)/,'Palette selection must persist for the current user');
 assert.match(appHtml,/data-color-palette/,'Palette choices must be available in settings');
 assert.match(appHtml,/--mzn-pri/,'Parent navigation must receive the selected palette colors');
-assert.match(sw,/mizan-shell-v95/,'Service worker shell cache version must be refreshed');
+assert.match(sw,/mizan-shell-v96/,'Service worker shell cache version must be refreshed');
 assert.ok(read('index.html').includes('function applyShellAppearance(appearance)'),'Login shell must accept the selected account palette');
 assert.ok(read('index.html').includes("setAttribute('data-palette'"),'Login shell must keep seasonal styles from overriding the selected palette');
 assert.ok(read('mizan-enhancements.js').includes("!root.hasAttribute('data-palette')"),'Seasonal theme must not override a user-selected palette');
