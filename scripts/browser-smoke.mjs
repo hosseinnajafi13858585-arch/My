@@ -193,7 +193,8 @@ try{
   await reloadedApp.locator('#app').evaluate(()=>{if(document.querySelector('.modal-back')&&window.Modal)window.Modal.close();});
   await page.waitForTimeout(250);
   await reloadedApp.locator('[data-amr-day="1"]').click();
-  if(await reloadedApp.locator('input[data-amr-field="entryHour"]').inputValue()!=='۱۰'||await reloadedApp.locator('input[data-amr-field="exitHour"]').inputValue()!=='۲۰'||await reloadedApp.locator('input[data-amr-field="exitMinute"]').inputValue()!=='۳۰')throw new Error('AMIR TIME data did not persist after page refresh');
+  const amrReloadValues={entry:await reloadedApp.locator('input[data-amr-field="entryHour"]').inputValue(),exit:await reloadedApp.locator('input[data-amr-field="exitHour"]').inputValue(),minute:await reloadedApp.locator('input[data-amr-field="exitMinute"]').inputValue()};
+  if(amrReloadValues.entry!=='۱۰'||amrReloadValues.exit!=='۲۰'||amrReloadValues.minute!=='۳۰')throw new Error('AMIR TIME data did not persist after page refresh: '+JSON.stringify(amrReloadValues));
   page.once('dialog',dialog=>dialog.accept());
   await reloadedApp.locator('#amr-finalize').click();
   await reloadedApp.locator('.amr-archive-row').waitFor({state:'visible',timeout:10000});
