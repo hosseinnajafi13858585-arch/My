@@ -143,7 +143,7 @@ try{
   const amrMonthDays=await appFrame.locator('.amr-day').count();
   const amrDefaultExit=await appFrame.locator('input[data-amr-field="exitHour"]').inputValue();
   const amrDefaultExitMinute=await appFrame.locator('input[data-amr-field="exitMinute"]').inputValue();
-  if(amrMonthDays!==await appFrame.locator('#app').evaluate(()=>Jalali.daysInMonth(...Jalali.today().slice(0,2)))||amrDefaultExit!=='21'||amrDefaultExitMinute!=='00')throw new Error('AMIR TIME Jalali day count or default exit 21:00 is incorrect');
+  if(amrMonthDays!==await appFrame.locator('#app').evaluate(()=>Jalali.daysInMonth(...Jalali.today().slice(0,2)))||amrDefaultExit!=='۲۱'||amrDefaultExitMinute!=='۰۰')throw new Error('AMIR TIME Jalali day count or default exit 21:00 is incorrect');
   const amrEntryHour=appFrame.locator('input[data-amr-field="entryHour"]'),amrEntryMinute=appFrame.locator('input[data-amr-field="entryMinute"]');
   for(const sample of [['09','15','۰ ساعت و ۰ دقیقه'],['09','16','۰ ساعت و ۳۲ دقیقه'],['09','30','۱ ساعت و ۰ دقیقه'],['10','00','۲ ساعت و ۰ دقیقه']]){
     await amrEntryHour.fill(sample[0]);await amrEntryMinute.fill(sample[1]);
@@ -153,7 +153,7 @@ try{
   await appFrame.locator('input[data-amr-field="exitHour"]').fill('20');
   await appFrame.locator('input[data-amr-field="exitMinute"]').fill('30');
   await appFrame.locator('[data-amr-day="2"]').click();
-  if(await appFrame.locator('input[data-amr-field="exitHour"]').inputValue()!=='21'||await appFrame.locator('input[data-amr-field="exitMinute"]').inputValue()!=='00')throw new Error('AMIR TIME exit time was not independent between days');
+  if(await appFrame.locator('input[data-amr-field="exitHour"]').inputValue()!=='۲۱'||await appFrame.locator('input[data-amr-field="exitMinute"]').inputValue()!=='۰۰')throw new Error('AMIR TIME exit time was not independent between days');
   await appFrame.locator('input[data-amr-field="entryHour"]').fill('09');
   await appFrame.locator('input[data-amr-field="entryMinute"]').fill('30');
   const amrLateToggle=appFrame.locator('input[data-amr-late]');
@@ -189,7 +189,7 @@ try{
   await reloadedApp.locator('#app').evaluate(()=>window.App.navigate('amir-hours'));
   await reloadedApp.locator('.mzn-amir-hours').waitFor({state:'visible',timeout:10000});
   await reloadedApp.locator('[data-amr-day="1"]').click();
-  if(await reloadedApp.locator('input[data-amr-field="entryHour"]').inputValue()!=='10'||await reloadedApp.locator('input[data-amr-field="exitHour"]').inputValue()!=='20'||await reloadedApp.locator('input[data-amr-field="exitMinute"]').inputValue()!=='30')throw new Error('AMIR TIME data did not persist after page refresh');
+  if(await reloadedApp.locator('input[data-amr-field="entryHour"]').inputValue()!=='۱۰'||await reloadedApp.locator('input[data-amr-field="exitHour"]').inputValue()!=='۲۰'||await reloadedApp.locator('input[data-amr-field="exitMinute"]').inputValue()!=='۳۰')throw new Error('AMIR TIME data did not persist after page refresh');
   page.once('dialog',dialog=>dialog.accept());
   await reloadedApp.locator('#amr-finalize').click();
   await reloadedApp.locator('.amr-archive-row').waitFor({state:'visible',timeout:10000});
