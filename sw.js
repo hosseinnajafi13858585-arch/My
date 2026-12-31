@@ -1,10 +1,10 @@
 'use strict';
-const SHELL_CACHE='mizan-shell-v96';
-const RUNTIME_CACHE='mizan-runtime-v96';
+const SHELL_CACHE='mizan-shell-v97';
+const RUNTIME_CACHE='mizan-runtime-v97';
 const SHELL_FILES=[
   './index.html',
   './index-1.html',
-  './mizan-enhancements.js?v=69',
+  './mizan-enhancements.js?v=70',
   './manifest.webmanifest',
   './icon.svg',
   './apple-touch-icon.png'
