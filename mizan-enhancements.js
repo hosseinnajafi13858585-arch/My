@@ -789,8 +789,8 @@
   }
 
   function renderAmirHours() {
-    var root=el('mzn-page mzn-amir-hours',''),u=window.Auth&&Auth.getUser?Auth.getUser():null;
-    var storageKey='mizan-amir-time-v1:'+encodeURIComponent(u&&u.username?String(u.username):'default');
+    var root=el('mzn-page mzn-amir-hours','');
+    var storageKey='mizan-amir-time-v1';
     var state={months:{}},today=Jalali.today(),year=today[0],month=today[1],day=today[2];
     var cloudClient=null,cloudUserId=null,cloudStatus='local',cloudTimer=null,destroyed=false;
     function fa(v){return String(v==null?'':v).replace(/[0-9]/g,function(d){return'۰۱۲۳۴۵۶۷۸۹'[+d];});}
