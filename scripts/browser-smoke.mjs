@@ -341,7 +341,7 @@ try{
   await appFrame.locator('#app').evaluate(()=>new Promise(resolve=>setTimeout(resolve,100)));
   await appFrame.locator('#md-settle').click();
   await appFrame.locator('#app').evaluate(()=>new Promise(resolve=>setTimeout(resolve,100)));
-  const settlementAction=await appFrame.locator('#app').evaluate(()=>({confirmCalled:window.__mznConfirmCalled===true,locked:Store.isMonthSettled(1405,8),modal:!!document.querySelector('#mzn-settlement-report')}));
+  const settlementAction=await appFrame.locator('#app').evaluate(()=>({confirmCalled:window.__mznConfirmCalled===true,locked:Store.isMonthSettled(1407,8),modal:!!document.querySelector('#mzn-settlement-report')}));
   if(!settlementAction.confirmCalled||!settlementAction.locked||!settlementAction.modal)throw new Error('Month settlement did not lock and open the comparison popup: '+JSON.stringify(settlementAction));
   const mobilePopupBounds=await appFrame.locator('.modal').evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,viewport:window.innerWidth,viewportHeight:window.innerHeight}));
   if(mobilePopupBounds.width>mobilePopupBounds.viewport+1||mobilePopupBounds.height>mobilePopupBounds.viewportHeight+1)throw new Error('Settlement popup overflows mobile viewport: '+JSON.stringify(mobilePopupBounds));
@@ -352,7 +352,7 @@ try{
   const settlementReport=await appFrame.locator('#mzn-settlement-report').innerText();
   if(!settlementReport.includes('فروش حضوری')||!settlementReport.includes('فروش وب‌سایت')||!settlementReport.includes('ساعت کاری')||!settlementReport.includes('حقوق خالص')||!settlementReport.includes('پورسانت')||!settlementReport.includes('درصد پورسانت')||!settlementReport.includes('هزینه‌ها')||settlementReport.includes('کسورات')||!settlementReport.includes('اهداف این ماه')||!settlementReport.includes('موارد دریافتی و مزایا')||!settlementReport.includes('این ماه داشتی، ماه قبل نداشتی'))throw new Error('Settlement popup is missing metrics, monthly goals or benefit differences, or shows deductions: '+settlementReport);
   await appFrame.locator('#mzn-settlement-close').click();
-  await appFrame.locator('#app').evaluate(()=>window.App.openMonth(1405,8));
+  await appFrame.locator('#app').evaluate(()=>window.App.openMonth(1407,8));
   await appFrame.locator('#md-settle').waitFor({state:'detached',timeout:10000});
   await appFrame.locator('#app').evaluate(()=>new Promise(resolve=>setTimeout(resolve,100)));
   const settlement=await appFrame.locator('#app').evaluate(()=>{
