@@ -125,7 +125,7 @@ try{
   if(visibleButtons<5)throw new Error('Core dashboard controls did not render');
   const pageSections=await appFrame.locator('#page-content > *').count();
   if(pageSections<1) throw new Error('Offline dashboard content did not render');
-  const routes=['weather','today','months','month-detail','reminders','records','finance','achievements','settings','users','audit','dashboard','market','documents','reminders-db','calendar','compare','behavior','more'];
+  const routes=['weather','today','months','month-detail','reminders','records','finance','achievements','settings','users','audit','dashboard','market','documents','reminders-db','calendar','compare','behavior','more','amir-hours'];
   for(const route of routes){
     await appFrame.locator('#app').evaluate((el,name)=>window.App.navigate(name),route);
     const sectionCount=await appFrame.locator('#page-content').evaluate(el=>el.children.length);
@@ -135,6 +135,44 @@ try{
     const mobileRouteOverflow=await appFrame.locator('html').evaluate(el=>el.scrollWidth>el.clientWidth+1);
     if(mobileRouteOverflow)throw new Error('Horizontal overflow on mobile route: '+route);
   }
+  await appFrame.locator('#app').evaluate(()=>{
+    Object.keys(localStorage).filter(k=>k.startsWith('mizan-amir-time-v1:')).forEach(k=>localStorage.removeItem(k));
+    window.App.navigate('amir-hours');
+  });
+  await appFrame.locator('.mzn-amir-hours').waitFor({state:'visible',timeout:10000});
+  const amrMonthDays=await appFrame.locator('.amr-day').count();
+  const amrDefaultExit=await appFrame.locator('input[data-amr-field="exitHour"]').inputValue();
+  const amrDefaultExitMinute=await appFrame.locator('input[data-amr-field="exitMinute"]').inputValue();
+  if(amrMonthDays!==await appFrame.locator('#app').evaluate(()=>Jalali.daysInMonth(...Jalali.today().slice(0,2)))||amrDefaultExit!=='21'||amrDefaultExitMinute!=='00')throw new Error('AMIR TIME Jalali day count or default exit 21:00 is incorrect');
+  const amrEntryHour=appFrame.locator('input[data-amr-field="entryHour"]'),amrEntryMinute=appFrame.locator('input[data-amr-field="entryMinute"]');
+  for(const sample of [['09','15','۰ ساعت و ۰ دقیقه'],['09','16','۰ ساعت و ۳۲ دقیقه'],['09','30','۱ ساعت و ۰ دقیقه'],['10','00','۲ ساعت و ۰ دقیقه']]){
+    await amrEntryHour.fill(sample[0]);await amrEntryMinute.fill(sample[1]);
+    const deficit=await appFrame.locator('.amr-daily-stat.red strong').innerText();
+    if(deficit!==sample[2])throw new Error('AMIR TIME late deduction mismatch for '+sample[0]+':'+sample[1]+' => '+deficit);
+  }
+  await appFrame.locator('input[data-amr-field="exitHour"]').fill('20');
+  await appFrame.locator('input[data-amr-field="exitMinute"]').fill('30');
+  await appFrame.locator('[data-amr-day="2"]').click();
+  if(await appFrame.locator('input[data-amr-field="exitHour"]').inputValue()!=='21'||await appFrame.locator('input[data-amr-field="exitMinute"]').inputValue()!=='00')throw new Error('AMIR TIME exit time was not independent between days');
+  await appFrame.locator('input[data-amr-field="entryHour"]').fill('09');
+  await appFrame.locator('input[data-amr-field="entryMinute"]').fill('30');
+  const amrMonthTotals=await appFrame.locator('#app').evaluate(()=>Object.fromEntries(['gross','deficit','net'].map(k=>[k,document.querySelector('[data-amr-total="'+k+'"]').textContent])));
+  if(amrMonthTotals.gross!=='۲۲ ساعت و ۰ دقیقه'||amrMonthTotals.deficit!=='۳ ساعت و ۰ دقیقه'||amrMonthTotals.net!=='۱۹ ساعت و ۰ دقیقه')throw new Error('AMIR TIME monthly totals do not reconcile: '+JSON.stringify(amrMonthTotals));
+  await appFrame.locator('#app').evaluate(()=>{
+    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.__amrCopiedReport=text;}}});
+  });
+  await appFrame.locator('#amr-copy').click();
+  await appFrame.locator('#app').evaluate(()=>new Promise(resolve=>setTimeout(resolve,80)));
+  const amrReport=await appFrame.locator('#app').evaluate(()=>window.__amrCopiedReport||'');
+  if(!amrReport.includes('روز ۱ |')||!amrReport.includes('روز ۳۱ |')||!amrReport.includes('مجموع کارکرد قبل از کسری')||!amrReport.includes('مجموع کارکرد بعد از کسری'))throw new Error('AMIR TIME copied report did not include every day and monthly totals');
+  await appFrame.locator('[data-amr-day="1"]').click();
+  await appFrame.locator('input[data-amr-field="entryHour"]').fill('10');
+  await appFrame.locator('input[data-amr-field="entryMinute"]').fill('00');
+  const amrValidation=await appFrame.locator('#app').evaluate(()=>{
+    const z=window.document.querySelector('.amr-validation');
+    return z&&z.textContent;
+  });
+  if(!amrValidation.includes('معتبر'))throw new Error('AMIR TIME valid-day status was not updated');
   const unpaidPayrollSeed=await appFrame.locator('#app').evaluate(()=>{
     const now=Jalali.today();
     const previous=(y,m)=>m===1?{y:y-1,m:12}:{y:y,m:m-1};
